@@ -30,3 +30,9 @@ storybook-static
 /mcp/bin/
 /mcp/data/
 /mcp/LICENSE
+
+# local QA captures, screen recordings and tool settings: never committed
+qa-reports/
+*.mp4
+Screenshot *.png
+.claude/
