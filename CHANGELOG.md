@@ -2,6 +2,12 @@
 
 All notable changes to `@sakaniui/react` are documented here.
 
+## Unreleased
+
+### Added
+
+- **Two new background steps between `bg-subtle` and `bg-muted`: `--color-bg-soft` and `--color-bg-mild`.** `subtle` is faint on a white or canvas page and `muted` is heavy enough to look grey, so a selected row (a sidebar item, a menu entry, a list row) had no clean fill of its own. `soft` is the quiet one (`#F0EFEC` light, `#282727` dark) and `mild` the firmer one (`#ECEAE7` light, `#312F2F` dark), spaced evenly between the two in OKLab so the warm tint holds and they read as the same ramp. They sit on four new core primitives (`--color-neutral-125`, `-175`, `-725`, `-775`) and switch with `.dark` like every other background token. Nothing existing changes: no component uses them yet.
+
 ## 0.23.0
 
 ### Added

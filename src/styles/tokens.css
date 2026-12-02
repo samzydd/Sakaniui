@@ -13,12 +13,16 @@
   /* ---- core color primitives ---- */
   --color-neutral-50: #FAFAF9;
   --color-neutral-100: #F5F4F2;
+  --color-neutral-125: #F0EFEC; /* a third of the way from 100 to 200 (mixed in OKLab, so the warm tint holds) */
+  --color-neutral-175: #ECEAE7; /* two thirds of the way from 100 to 200 */
   --color-neutral-200: #E7E5E1;
   --color-neutral-300: #DBDAD7;
   --color-neutral-400: #A8A29B;
   --color-neutral-500: #78716A;
   --color-neutral-600: #57534E;
   --color-neutral-700: #3A3837;
+  --color-neutral-725: #312F2F; /* two thirds of the way from 800 to 700 */
+  --color-neutral-775: #282727; /* a third of the way from 800 to 700 */
   --color-neutral-800: #1F1F1F;
   --color-neutral-900: #141414;
   --color-neutral-950: #0F0E0C;
@@ -103,6 +107,8 @@
   --color-bg-canvas: var(--color-neutral-50);
   --color-bg-surface: var(--color-base-white);
   --color-bg-subtle: var(--color-neutral-100);
+  --color-bg-soft: var(--color-neutral-125);    /* between subtle and muted: a selected / active row, a sidebar item */
+  --color-bg-mild: var(--color-neutral-175);    /* the next step up, still lighter than muted */
   --color-bg-muted: var(--color-neutral-200);
   --color-bg-inverse: var(--color-neutral-900);
   --color-fg-default: var(--color-neutral-900);
@@ -265,6 +271,8 @@ html, body {
   --color-bg-canvas: var(--color-neutral-950);
   --color-bg-surface: var(--color-neutral-900);
   --color-bg-subtle: var(--color-neutral-800);
+  --color-bg-soft: var(--color-neutral-775);
+  --color-bg-mild: var(--color-neutral-725);
   --color-bg-muted: var(--color-neutral-700);
   --color-bg-inverse: var(--color-neutral-50);
   --color-fg-default: var(--color-neutral-50);

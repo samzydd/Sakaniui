@@ -94,7 +94,7 @@ colour. Do not guess names (`--fg-muted`, `--bg-canvas`, `--spacing-4` and `--sp
 - **Text** — `--color-fg-default`, `--color-fg-muted`, `--color-fg-subtle`, `--color-fg-on-accent`,
   `--color-fg-on-inverse`.
 - **Backgrounds** — `--color-bg-canvas` (page), `--color-bg-surface` (cards, panels), `--color-bg-subtle`,
-  `--color-bg-muted`, `--color-bg-inverse`.
+  `--color-bg-soft`, `--color-bg-mild` (two steps between subtle and muted: the fill for a selected or active row such as a sidebar item), `--color-bg-muted`, `--color-bg-inverse`.
 - **Borders** — `--color-border-subtle`, `--color-border-default`, `--color-border-strong`,
   `--color-border-focus`.
 - **Brand/status** — `--color-accent-{default,hover,active,subtle,fg}`; for `danger`, `success`,
