@@ -124,7 +124,7 @@ export const EmailVerificationBlock: React.FC<EmailVerificationBlockProps> = ({
 
   if (status === 'skeleton') {
     return (
-      <div className={[styles.card, className ?? ''].filter(Boolean).join(' ')}>
+      <div className={[styles.card, styles.cardSkeleton, className ?? ''].filter(Boolean).join(' ')}>
         <div className={styles.skeletonHeader}>
           <Skeleton variant="rect" width={180} height={26} />
           <Skeleton variant="rect" width={280} height={14} />
@@ -150,7 +150,7 @@ export const EmailVerificationBlock: React.FC<EmailVerificationBlockProps> = ({
           <h2 className={styles.successTitle}>Email verified</h2>
           <p className={styles.successDescription}>Your email address has been successfully verified.</p>
         </div>
-        <Button variant="primary" className={styles.fullWidth}>Continue</Button>
+        <Button variant="primary" size="lg" className={styles.fullWidth}>Continue</Button>
       </div>
     );
   }
@@ -199,9 +199,9 @@ export const EmailVerificationBlock: React.FC<EmailVerificationBlockProps> = ({
 
       <Button
         variant="primary"
+        size="lg"
         className={styles.fullWidth}
         loading={isLoading}
-        disabled={!isLoading && code.some((d) => !d)}
         onClick={handleSubmit}
       >
         {isLoading ? 'Verifying…' : 'Verify email'}
@@ -209,7 +209,7 @@ export const EmailVerificationBlock: React.FC<EmailVerificationBlockProps> = ({
 
       <div className={styles.footer}>
         <p className={styles.footerText}>Didn&rsquo;t receive a code?</p>
-        <Link href="#" onClick={(e) => { e.preventDefault(); handleResend(); }}>Resend</Link>
+        <Link href="#" className={styles.footerLink} onClick={(e) => { e.preventDefault(); handleResend(); }}>Resend</Link>
       </div>
     </div>
   );

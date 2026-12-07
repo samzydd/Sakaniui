@@ -104,7 +104,7 @@ export const TwoFactorAuthBlock: React.FC<TwoFactorAuthBlockProps> = ({
 
   if (status === 'skeleton') {
     return (
-      <div className={[styles.card, className ?? ''].filter(Boolean).join(' ')}>
+      <div className={[styles.card, styles.cardSkeleton, className ?? ''].filter(Boolean).join(' ')}>
         <div className={styles.skeletonHeader}>
           <Skeleton variant="rect" width={260} height={26} />
           <Skeleton variant="rect" width={320} height={14} />
@@ -131,7 +131,7 @@ export const TwoFactorAuthBlock: React.FC<TwoFactorAuthBlockProps> = ({
           <h2 className={styles.successTitle}>You&rsquo;re verified</h2>
           <p className={styles.successDescription}>Two-factor authentication confirmed for this session.</p>
         </div>
-        <Button variant="primary" className={styles.fullWidth}>Continue</Button>
+        <Button variant="primary" size="lg" className={styles.fullWidth}>Continue</Button>
       </div>
     );
   }
@@ -188,9 +188,9 @@ export const TwoFactorAuthBlock: React.FC<TwoFactorAuthBlockProps> = ({
 
       <Button
         variant="primary"
+        size="lg"
         className={styles.fullWidth}
         loading={isLoading}
-        disabled={!isLoading && code.some((d) => !d)}
         onClick={handleSubmit}
       >
         {isLoading ? 'Verifying…' : 'Verify'}
@@ -198,7 +198,7 @@ export const TwoFactorAuthBlock: React.FC<TwoFactorAuthBlockProps> = ({
 
       <div className={styles.footer}>
         <p className={styles.footerText}>Lost your device?</p>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onUseBackupCode?.(); }}>Use a backup code</Link>
+        <Link href="#" className={styles.footerLink} onClick={(e) => { e.preventDefault(); onUseBackupCode?.(); }}>Use a backup code</Link>
       </div>
     </div>
   );

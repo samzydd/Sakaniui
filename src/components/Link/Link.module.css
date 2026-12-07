@@ -7,8 +7,8 @@
   font-family: var(--font-sans);
   font-size: inherit;
   font-weight: 500;
-  /* Brand color for links — uses the chromatic brand token (orange) */
-  color: var(--color-brand-default);
+  /* Figma: Link text is brand/fg (the darker orange that holds contrast on a white surface), not brand/default */
+  color: var(--color-brand-fg);
   text-decoration: underline;
   text-underline-offset: 2px;
   text-decoration-color: transparent;

@@ -40,7 +40,6 @@ import { IconEyeOff as EyeOff } from '../../icons/outline/eye-off';
 import { IconShieldCheck as ShieldCheck } from '../../icons/outline/shield-check';
 import { IconCircleCheck as CircleCheck } from '../../icons/outline/circle-check';
 import { Button } from '../../components/Button';
-import { Link } from '../../components/Link';
 import { Skeleton } from '../../components/Skeleton';
 import { iconStrokeWidth } from '../../lib/iconStrokeWidth';
 import styles from './ResetPasswordBlock.module.css';
@@ -124,6 +123,9 @@ export const ResetPasswordBlock: React.FC<ResetPasswordBlockProps> = ({
   }, [initialStatus]);
 
   const handleSubmit = () => {
+    // Figma's Default state shows an enabled button: an incomplete form takes you to the first empty field.
+    if (!newPassword.trim()) { document.getElementById('reset-new-password')?.focus(); return; }
+    if (!confirmPassword.trim()) { document.getElementById('reset-confirm-password')?.focus(); return; }
     if (newPassword !== confirmPassword) { setStatus('mismatch'); return; }
     setStatus('loading');
     onSubmit?.(newPassword);
@@ -133,7 +135,7 @@ export const ResetPasswordBlock: React.FC<ResetPasswordBlockProps> = ({
 
   if (status === 'skeleton') {
     return (
-      <div className={[styles.card, className ?? ''].filter(Boolean).join(' ')}>
+      <div className={[styles.card, styles.cardSkeleton, className ?? ''].filter(Boolean).join(' ')}>
         <div className={styles.skeletonHeader}>
           <Skeleton variant="rect" width={220} height={26} />
           <Skeleton variant="rect" width={320} height={14} />
@@ -155,8 +157,10 @@ export const ResetPasswordBlock: React.FC<ResetPasswordBlockProps> = ({
           <h2 className={styles.title}>Link expired</h2>
           <p className={styles.description}>This password reset link is invalid or has expired. Please request a new one.</p>
         </div>
-        <Button variant="primary" className={styles.fullWidth} onClick={() => onRequestNewLink?.()}>Request new link</Button>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onLogIn?.(); }}>Back to log in</Link>
+        <div className={styles.expiredActions}>
+          <Button variant="primary" size="lg" className={styles.fullWidth} onClick={() => onRequestNewLink?.()}>Request new link</Button>
+          <Button variant="ghost" size="lg" className={styles.fullWidth} onClick={() => onLogIn?.()}>Back to log in</Button>
+        </div>
       </div>
     );
   }
@@ -171,14 +175,13 @@ export const ResetPasswordBlock: React.FC<ResetPasswordBlockProps> = ({
           <h2 className={styles.title}>Password updated</h2>
           <p className={styles.description}>Your password has been changed successfully.</p>
         </div>
-        <Button variant="primary" className={styles.fullWidth} onClick={() => onLogIn?.()}>Continue to log in</Button>
+        <Button variant="primary" size="lg" className={styles.fullWidth} onClick={() => onLogIn?.()}>Continue to log in</Button>
       </div>
     );
   }
 
   const isLoading = status === 'loading';
   const isMismatch = status === 'mismatch';
-  const isComplete = newPassword.trim() !== '' && confirmPassword.trim() !== '';
 
   return (
     <div className={[styles.card, className ?? ''].filter(Boolean).join(' ')}>
@@ -187,6 +190,7 @@ export const ResetPasswordBlock: React.FC<ResetPasswordBlockProps> = ({
         <p className={styles.description}>Your new password must be different from previous passwords.</p>
       </div>
 
+      <div className={styles.form}>
       <PasswordField
         id="reset-new-password"
         label="New password"
@@ -205,7 +209,9 @@ export const ResetPasswordBlock: React.FC<ResetPasswordBlockProps> = ({
         onChange={(v) => { setConfirmPassword(v); if (isMismatch) setStatus('idle'); }}
       />
 
-      <Button variant="primary" className={styles.fullWidth} loading={isLoading} disabled={!isLoading && !isComplete} onClick={handleSubmit}>
+      </div>
+
+      <Button variant="primary" size="lg" className={styles.fullWidth} loading={isLoading} onClick={handleSubmit}>
         {isLoading ? 'Updating…' : 'Update password'}
       </Button>
     </div>

@@ -138,6 +138,11 @@ export const SignUpBlock: React.FC<SignUpBlockProps> = ({
   const [status, setStatus] = React.useState<SignUpStatus>(initialStatus);
 
   const handleSubmit = () => {
+    // Figma's Default state shows an enabled button, so an incomplete form is not blocked by greying it out:
+    // the click takes you to the first thing still missing instead.
+    const missing = !fullName.trim() ? 'signup-full-name' : !email.trim() ? 'signup-email' : !password ? 'signup-password'
+      : !confirmPassword ? 'signup-confirm-password' : !agreed ? 'signup-terms' : null;
+    if (missing) { document.getElementById(missing)?.focus(); return; }
     if (password !== confirmPassword) { setStatus('validation-error'); return; }
     setStatus('loading');
     onSubmit?.({ fullName, email, password });
@@ -147,7 +152,7 @@ export const SignUpBlock: React.FC<SignUpBlockProps> = ({
 
   if (status === 'skeleton') {
     return (
-      <div className={[styles.card, className ?? ''].filter(Boolean).join(' ')}>
+      <div className={[styles.card, styles.cardSkeleton, className ?? ''].filter(Boolean).join(' ')}>
         <div className={styles.skeletonHeader}>
           <Skeleton variant="rect" width={180} height={26} />
           <Skeleton variant="rect" width={280} height={14} />
@@ -183,7 +188,9 @@ export const SignUpBlock: React.FC<SignUpBlockProps> = ({
         <Alert color="danger" title="Sign up failed" description="An account with this email already exists." />
       )}
 
+      <div className={styles.form}>
       <Input
+        id="signup-full-name"
         label="Full name"
         placeholder="Enter your full name"
         leadingIcon={<User />}
@@ -193,6 +200,7 @@ export const SignUpBlock: React.FC<SignUpBlockProps> = ({
         className={styles.fullWidth}
       />
       <Input
+        id="signup-email"
         label="Email"
         type="email"
         placeholder="Enter your email"
@@ -221,17 +229,20 @@ export const SignUpBlock: React.FC<SignUpBlockProps> = ({
       />
 
       <Checkbox
+        id="signup-terms"
         label="I agree to the Terms of Service and Privacy Policy"
         checked={agreed}
         disabled={isLoading}
         onChange={(e) => setAgreed(e.target.checked)}
       />
+      </div>
 
+      <div className={styles.actions}>
       <Button
         variant="primary"
+        size="lg"
         className={styles.fullWidth}
         loading={isLoading}
-        disabled={!isLoading && (!fullName.trim() || !email.trim() || !password || !confirmPassword || !agreed)}
         onClick={handleSubmit}
       >
         {isLoading ? 'Creating account…' : 'Create account'}
@@ -263,7 +274,8 @@ export const SignUpBlock: React.FC<SignUpBlockProps> = ({
 
       <div className={styles.footer}>
         <p className={styles.footerText}>Already have an account?</p>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onLogIn?.(); }}>Log in</Link>
+        <Link href="#" className={styles.footerLink} onClick={(e) => { e.preventDefault(); onLogIn?.(); }}>Log in</Link>
+      </div>
       </div>
     </div>
   );

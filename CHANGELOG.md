@@ -2,6 +2,18 @@
 
 All notable changes to `@sakaniui/react` are documented here.
 
+## Unreleased
+
+### Fixed
+
+- **The auth blocks now match the Figma Authentication screens.** Measured card by card against the Figma pages (Login, Sign up, Forgot / Reset password, Email verification, 2FA) and rendered at the same 400px:
+  - **The primary button is Figma's `lg`** (44px, 16px label), not the 36px `md`: Log in, Create account, Send reset link, Update password, Verify email, Verify, and the buttons on the sent, expired and success views. "Back to log in" on an expired reset link is a ghost button, as drawn, not a link.
+  - **Spacing follows Figma's groups.** Header, form and actions sit 20px apart (the fields inside a form, and the button with the divider and footer inside the actions, 16px); Email verification and 2FA keep 16px throughout. Cards are a fixed 400px that give way to a narrower parent (they used to collapse to the width of their content inside a shrink-to-fit wrapper, so the docs showed them at 342 to 394px).
+  - **Links are 16/24 and `brand/fg`**, including the "Sign up" / "Log in" / "Resend" links beside 14px text.
+  - **The submit button is no longer greyed out until the form is complete.** Figma's Default state shows the enabled black button. Pressing it on an incomplete form takes you to the first empty field (Email verification and 2FA already showed "Please enter the full 6-digit code").
+  - The OTP boxes are 42px tall (Figma's 40px field plus its 1px stroke), the sent / expired / success icon tile has its 1px stroke, and the skeleton rows of Email verification and 2FA are 24px apart.
+- **`Checkbox`: the label is `fg/default` and the box radius is `radius/xs` (4px)**, as in Figma (the label was muted and the box 6px). **`Link` is `brand/fg`** (the darker orange that holds contrast on white), as in Figma, not `brand/default`. Both show everywhere the components are used.
+
 ## 0.24.0
 
 ### Added

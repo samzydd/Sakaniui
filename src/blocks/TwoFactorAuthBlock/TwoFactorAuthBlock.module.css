@@ -3,8 +3,8 @@
   flex-direction: column;
   align-items: center;
   gap: var(--space-16);
-  width: 100%;
-  max-width: 400px;
+  width: 400px;            /* a fixed 400 that gives way to a narrower parent: `width: 100%` collapsed inside a shrink-to-fit wrapper */
+  max-width: 100%;
   box-sizing: border-box;
   padding: var(--space-20);
   background: var(--color-bg-surface);
@@ -54,11 +54,13 @@
   width: 100%;
 }
 
+.footerLink { font-size: 16px; line-height: 24px; }   /* Figma's Link is 16/24 wherever it sits, including beside 14px text */
+.cardSkeleton { gap: var(--space-24); }   /* Figma's skeleton rows sit 24 apart */
 .otpBox {
   flex: 1 1 0%;
   min-width: 0;
   box-sizing: border-box;
-  height: 44px;
+  height: 42px;            /* Figma: a 40px field with its 1px stroke outside */
   padding: var(--space-10) var(--space-12);
   background: var(--color-bg-surface);
   border: var(--border-width-100) solid var(--color-border-subtle);
@@ -123,7 +125,7 @@
   justify-content: center;
   width: 56px;
   height: 56px;
-  border: var(--border-width-150) solid var(--color-border-default);
+  border: var(--border-width-100) solid var(--color-border-default);
   border-radius: var(--radius-xl);
   color: var(--color-fg-default);
 }

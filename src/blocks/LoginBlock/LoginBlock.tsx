@@ -115,7 +115,7 @@ export const LoginBlock: React.FC<LoginBlockProps> = ({
 
   if (status === 'skeleton') {
     return (
-      <div className={[styles.card, className ?? ''].filter(Boolean).join(' ')}>
+      <div className={[styles.card, styles.cardSkeleton, className ?? ''].filter(Boolean).join(' ')}>
         <div className={styles.skeletonHeader}>
           <Skeleton variant="rect" width={180} height={26} />
           <Skeleton variant="rect" width={280} height={14} />
@@ -152,6 +152,7 @@ export const LoginBlock: React.FC<LoginBlockProps> = ({
         <Alert color="danger" title="Login failed" description="The email or password you entered is incorrect." />
       )}
 
+      <div className={styles.form}>
       <Input
         label="Email"
         type="email"
@@ -190,7 +191,7 @@ export const LoginBlock: React.FC<LoginBlockProps> = ({
       </div>
 
       <div className={styles.forgotRow}>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onForgotPassword?.(); }}>Forgot password?</Link>
+        <Link href="#" className={styles.footerLink} onClick={(e) => { e.preventDefault(); onForgotPassword?.(); }}>Forgot password?</Link>
       </div>
 
       <Checkbox
@@ -199,8 +200,10 @@ export const LoginBlock: React.FC<LoginBlockProps> = ({
         disabled={isLoading}
         onChange={(e) => setRememberMe(e.target.checked)}
       />
+      </div>
 
-      <Button variant="primary" className={styles.fullWidth} loading={isLoading} onClick={handleSubmit}>
+      <div className={styles.actions}>
+      <Button variant="primary" size="lg" className={styles.fullWidth} loading={isLoading} onClick={handleSubmit}>
         {isLoading ? 'Logging in…' : 'Log in'}
       </Button>
 
@@ -236,7 +239,8 @@ export const LoginBlock: React.FC<LoginBlockProps> = ({
 
       <div className={styles.footer}>
         <p className={styles.footerText}>Don&rsquo;t have an account?</p>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onSignUp?.(); }}>Sign up</Link>
+        <Link href="#" className={styles.footerLink} onClick={(e) => { e.preventDefault(); onSignUp?.(); }}>Sign up</Link>
+      </div>
       </div>
     </div>
   );

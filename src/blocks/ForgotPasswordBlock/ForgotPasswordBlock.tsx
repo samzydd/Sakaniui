@@ -73,7 +73,7 @@ export const ForgotPasswordBlock: React.FC<ForgotPasswordBlockProps> = ({
 
   if (status === 'skeleton') {
     return (
-      <div className={[styles.card, className ?? ''].filter(Boolean).join(' ')}>
+      <div className={[styles.card, styles.cardSkeleton, className ?? ''].filter(Boolean).join(' ')}>
         <div className={styles.skeletonHeader}>
           <Skeleton variant="rect" width={180} height={26} />
           <Skeleton variant="rect" width={280} height={14} />
@@ -95,8 +95,12 @@ export const ForgotPasswordBlock: React.FC<ForgotPasswordBlockProps> = ({
           <h2 className={styles.title}>Check your email</h2>
           <p className={styles.description}>We&rsquo;ve sent a password reset link to {email}.</p>
         </div>
-        <Button variant="secondary" className={styles.fullWidth} onClick={() => onResend?.()}>Resend email</Button>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onLogIn?.(); }}>Back to log in</Link>
+        <div className={styles.sentActions}>
+          <Button variant="secondary" size="lg" className={styles.fullWidth} onClick={() => onResend?.()}>Resend email</Button>
+          <div className={styles.footer}>
+            <Link href="#" className={styles.footerLink} onClick={(e) => { e.preventDefault(); onLogIn?.(); }}>Back to log in</Link>
+          </div>
+        </div>
       </div>
     );
   }
@@ -116,6 +120,7 @@ export const ForgotPasswordBlock: React.FC<ForgotPasswordBlockProps> = ({
         <Alert color="danger" title="Something went wrong" description="We couldn't process your request. Please try again." />
       )}
 
+      <div className={styles.form}>
       <Input
         label="Email"
         type="email"
@@ -127,14 +132,17 @@ export const ForgotPasswordBlock: React.FC<ForgotPasswordBlockProps> = ({
         onChange={(e) => { setEmail(e.target.value); if (status !== 'idle') setStatus('idle'); }}
         className={styles.fullWidth}
       />
+      </div>
 
-      <Button variant="primary" className={styles.fullWidth} loading={isLoading} disabled={!isLoading && email.trim() === ''} onClick={handleSubmit}>
+      <div className={styles.actions}>
+      <Button variant="primary" size="lg" className={styles.fullWidth} loading={isLoading} onClick={handleSubmit}>
         {isLoading ? 'Sending link…' : 'Send reset link'}
       </Button>
 
       <div className={styles.footer}>
         <p className={styles.footerText}>Remember your password?</p>
-        <Link href="#" onClick={(e) => { e.preventDefault(); onLogIn?.(); }}>Log in</Link>
+        <Link href="#" className={styles.footerLink} onClick={(e) => { e.preventDefault(); onLogIn?.(); }}>Log in</Link>
+      </div>
       </div>
     </div>
   );
