@@ -328,6 +328,12 @@ invite field that makes people chips, the people with access, and a Copy link ro
 dialog from an `Input`, `Switch` and list. Pass `link` and `owner`, a `directory` of people you know (so a typed address
 becomes a name and a photo), and handle `onInvite` (return a promise to show "Sending"), `onRemove` and
 `onAccessChange`. It is a 420px card: put it in a dialog or popover.
+`DataGridBlock` is a spreadsheet-style table for models, plans and scenarios (a revenue model, a forecast, a list of
+assumptions): groups with a coloured dot, and rows with a formula and one value per period. Use it instead of `Table`
+when the rows are grouped, the values are per period and the first columns should stay put while the periods scroll;
+use `Table` (or `DataTableBlock`) for a plain list of records. Pass `periods` and `groups` (`rows` hold `label`, `type`
+of `number | percent | currency`, `formula` and `values` as already-formatted strings), and `maxHeight` to make the rows
+scroll under a sticky header.
 `LiveMapBlock` is a live payments map (a dotted globe with ranked, sized dots, a ranked city list that becomes a
 city's detail, region filters, a metric switch and a replay of the day). Use it for "where is the money coming from"
 screens; pass your own `cities`, `hourly` and `totals` (the default is sample data), and `state="loading"` or

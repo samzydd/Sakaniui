@@ -2,6 +2,12 @@
 
 All notable changes to `@sakaniui/react` are documented here.
 
+## Unreleased
+
+### Added
+
+- **`DataGridBlock`: a spreadsheet-style table for models and scenarios.** A title bar, a search row with a scenario picker, a header row, colour-coded groups (a dot and a label), and rows that show a formula beside one value per period, with a small `#`, `%` or `$` icon before each label. The label and formula columns stay put while the period columns scroll sideways, and with a `maxHeight` the header stays put while the rows scroll. Typing in the search row filters the rows; a group with no matching row disappears and a search with no match shows the empty state. Pass `groups` (`{ label, tone?, rows: { label, type?, formula, values[] }[] }`) and `periods`; values are strings, so format them first. `tone` (`green`, `orange`, `purple`, `blue`, `teal`, `gold`) colours a group's dot and values and defaults to green, orange, purple, blue in turn. `state` shows `loading` or `empty`. Matches the new Figma "Data Grid" page (Default, Loading, Empty, and dark).
+
 ## 0.24.1
 
 ### Fixed

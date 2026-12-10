@@ -1,0 +1,177 @@
+/* DataGridBlock.module.css — block-level layout only. Every colour, space and radius is a token, so
+   .dark (and data-surface) re-theme it. Figma: "Data Grid" page. */
+
+.block {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-bg-surface);
+  border: var(--border-width-100) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  font-family: var(--font-sans);
+  color: var(--color-fg-default);
+}
+
+/* ---- title bar ---- */
+.titleBar {
+  display: flex;
+  align-items: center;
+  padding: var(--space-16) var(--space-20);
+  border-bottom: var(--border-width-100) solid var(--color-border-subtle);
+}
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--color-fg-default);
+}
+
+/* ---- search row ---- */
+.searchBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-12) var(--space-8) var(--space-20);
+  border-bottom: var(--border-width-100) solid var(--color-border-subtle);
+}
+.searchLabel { display: inline-flex; flex-shrink: 0; }
+.searchIcon { color: var(--color-fg-muted); }
+.searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--color-fg-default);
+  appearance: none;
+}
+.searchInput::placeholder { color: var(--color-fg-muted); opacity: 1; }
+.searchInput::-webkit-search-cancel-button { appearance: none; }
+.searchInput:disabled { cursor: not-allowed; }
+.searchInput:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: 4px; border-radius: var(--radius-xs); }
+.srOnly {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* ---- the grid ---- */
+.scroller {
+  position: relative;
+  overflow: auto;
+  /* the rows scroll under the header when the block has a maxHeight */
+  overscroll-behavior: contain;
+}
+.scroller:focus-visible { outline: 2px solid var(--color-border-focus); outline-offset: -2px; }
+
+.table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.th,
+.td,
+.groupCell {
+  padding: 0 var(--space-14);
+  text-align: left;
+  border-bottom: var(--border-width-100) solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+
+.th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 39px; /* + the 1px divider = Figma's 40px header */
+  background: var(--color-bg-canvas);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-fg-muted);
+  white-space: nowrap;
+}
+
+.td {
+  height: 43px; /* + the 1px divider = Figma's 44px row */
+  font-size: 13px;
+  line-height: 18px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* values and period headers read right to left, like numbers */
+.num { text-align: right; }
+
+/* a hairline before every column but the first */
+.divided { border-left: var(--border-width-100) solid var(--color-border-subtle); }
+
+/* the first two columns stay put while the periods scroll */
+.stickyLabel { position: sticky; left: 0; z-index: 1; }
+.stickyFormula { position: sticky; left: var(--dg-label-w); z-index: 1; }
+.th.stickyLabel,
+.th.stickyFormula { z-index: 3; }
+
+/* ---- group rows ---- */
+.groupCell {
+  height: 43px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+}
+.group {
+  position: sticky;
+  left: var(--space-14);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  color: var(--color-fg-default);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: currentColor;
+  flex-shrink: 0;
+}
+
+/* ---- data rows ---- */
+.rowHeader { font-weight: 500; }
+.label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.typeIcon { display: inline-flex; flex-shrink: 0; color: var(--color-fg-subtle); }
+.formula { color: var(--color-fg-default); }
+.value { font-weight: 500; }
+
+/* no line under the last row: the block's own border closes the grid */
+.table tbody tr:last-child > * { border-bottom: 0; }
+
+/* the dot and the values share the group's colour */
+.tone--green { color: var(--color-chart-green); }
+.tone--orange { color: var(--color-chart-orange); }
+.tone--purple { color: var(--color-chart-purple); }
+.tone--blue { color: var(--color-chart-blue); }
+.tone--teal { color: var(--color-chart-teal); }
+.tone--gold { color: var(--color-chart-gold); }
+
+.empty {
+  display: flex;
+  justify-content: center;
+  padding: var(--space-48) var(--space-24);
+}
