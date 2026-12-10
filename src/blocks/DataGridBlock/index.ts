@@ -1,4 +1,5 @@
-export { DataGridBlock, default } from './DataGridBlock';
+export { DataGridBlock, DataGridSparkline, default } from './DataGridBlock';
 export type {
-  DataGridBlockProps, DataGridBlockState, DataGridGroup, DataGridRow, DataGridTone, DataGridValueType,
+  DataGridBlockProps, DataGridBlockState, DataGridColumn, DataGridGroup, DataGridRow, DataGridSparklineProps, DataGridTone,
+  DataGridValueType,
 } from './DataGridBlock';

@@ -117,10 +117,16 @@
 .divided { border-left: var(--border-width-100) solid var(--color-border-subtle); }
 
 /* the first two columns stay put while the periods scroll */
-.stickyLabel { position: sticky; left: 0; z-index: 1; }
-.stickyFormula { position: sticky; left: var(--dg-label-w); z-index: 1; }
+.stickyCheck { position: sticky; left: 0; z-index: 1; }
+.stickyLabel { position: sticky; left: var(--dg-check-w); z-index: 1; }
+.stickyFormula { position: sticky; left: calc(var(--dg-check-w) + var(--dg-label-w)); z-index: 1; }
+.th.stickyCheck,
 .th.stickyLabel,
 .th.stickyFormula { z-index: 3; }
+
+/* the checkbox column (Figma: Checkbox / Header checkbox cells) */
+.checkCell { padding: 0 var(--space-12); text-align: center; }
+.checkCell > * { vertical-align: middle; }
 
 /* ---- group rows ---- */
 .groupCell {
@@ -156,6 +162,19 @@
   text-overflow: ellipsis;
 }
 .typeIcon { display: inline-flex; flex-shrink: 0; color: var(--color-fg-subtle); }
+.labelText { display: flex; flex-direction: column; min-width: 0; }
+.labelMain { overflow: hidden; text-overflow: ellipsis; }
+.labelSub {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-fg-muted);
+}
+
+/* a selected row: a faint wash on every cell, sticky ones included */
+.selected > * { background: var(--color-bg-subtle); }
 .formula { color: var(--color-fg-default); }
 .value { font-weight: 500; }
 
@@ -169,6 +188,20 @@
 .tone--blue { color: var(--color-chart-blue); }
 .tone--teal { color: var(--color-chart-teal); }
 .tone--gold { color: var(--color-chart-gold); }
+
+/* the − / + control that shows fewer or more period columns */
+.stepper { display: inline-flex; align-items: center; gap: var(--space-2); flex-shrink: 0; }
+.stepperValue {
+  min-width: 44px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  color: var(--color-fg-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.sparkline { display: inline-block; vertical-align: middle; }
 
 .empty {
   display: flex;

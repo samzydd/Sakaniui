@@ -102,5 +102,5 @@ export { AddCardFormBlock } from './Billing/AddCardFormBlock';
 export type { AddCardFormBlockProps, AddCardFormValue, AddCardFormStatus } from './Billing/AddCardFormBlock';
 export { ShareBlock } from './ShareBlock';
 export type { ShareBlockProps, ShareAccess, ShareOwner, SharePerson } from './ShareBlock';
-export { DataGridBlock } from './DataGridBlock';
-export type { DataGridBlockProps, DataGridBlockState, DataGridGroup, DataGridRow, DataGridTone, DataGridValueType } from './DataGridBlock';
+export { DataGridBlock, DataGridSparkline } from './DataGridBlock';
+export type { DataGridBlockProps, DataGridBlockState, DataGridColumn, DataGridGroup, DataGridRow, DataGridSparklineProps, DataGridTone, DataGridValueType } from './DataGridBlock';

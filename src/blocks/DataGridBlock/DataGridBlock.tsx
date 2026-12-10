@@ -1,14 +1,18 @@
 /**
  * DataGridBlock — Blocks / Application / Data Grid
  *
- * A spreadsheet-style table for models and scenarios (revenue plans, forecasts, assumptions):
- * a title bar, a search row with a scenario picker, a header row, colour-coded groups, and rows that
- * show a formula beside one value per period. Matches the Figma "Data Grid" page (Default, Loading,
- * Empty). The label and formula columns stay put while the period columns scroll sideways; the
- * header stays put while the rows scroll (give the block a `maxHeight`).
+ * A grouped, spreadsheet-style table. Matches the Figma "Data Grid" page: a title bar, a search row,
+ * a header row, colour-coded groups, and rows built from cells (Figma: "Data Grid Cell").
  *
- * Like the other blocks it is a composition example: copy the file and change the columns or the
- * cells. Values are strings, so format numbers before you pass them in.
+ * Two ways to fill it:
+ *  - **Periods** (the default): a label, a formula and one value per period, for models, forecasts and
+ *    scenarios. The label and formula columns stay put while the periods scroll sideways. `periodStepper`
+ *    lets people show more or fewer period columns.
+ *  - **Columns**: pass `columns` and give each row `cells`, for anything else (tasks, accounts, people).
+ *    A cell is any node: text, a `Badge`, an `Avatar`, a `Button`, a `DataGridSparkline`...
+ *
+ * `selectable` adds a checkbox column with select-all. With a `maxHeight` the header stays put while the
+ * rows scroll. Like the other blocks it is a composition example: copy the file to change more.
  */
 
 import React from 'react';
@@ -17,27 +21,37 @@ import { IconHash as Hash } from '../../icons/outline/hash';
 import { IconPercentage as Percentage } from '../../icons/outline/percentage';
 import { IconCurrencyDollar as Dollar } from '../../icons/outline/currency-dollar';
 import { IconChevronDown as ChevronDown } from '../../icons/outline/chevron-down';
+import { IconMinus as Minus } from '../../icons/outline/minus';
+import { IconPlus as Plus } from '../../icons/outline/plus';
 import { Button } from '../../components/Button';
+import { IconButton } from '../../components/IconButton';
+import { Checkbox } from '../../components/Checkbox';
 import { EmptyState } from '../../components/EmptyState';
 import { Skeleton } from '../../components/Skeleton';
 import styles from './DataGridBlock.module.css';
 
 export type DataGridBlockState = 'default' | 'loading' | 'empty';
 
-/** Colour of a group's dot and of its values. Maps to the chart palette. */
+/** Colour of a group's dot and of its period values. Maps to the chart palette. */
 export type DataGridTone = 'green' | 'orange' | 'purple' | 'blue' | 'teal' | 'gold';
 
-/** What the value is, which picks the small icon before the label. */
+/** What a row's value is, which picks the small icon before its label. */
 export type DataGridValueType = 'number' | 'percent' | 'currency';
 
 export interface DataGridRow {
+  /** Unique within the grid; used for selection. Defaults to `label`. */
+  id?: string;
   label: string;
-  /** Number (#), percent (%) or currency ($). Defaults to number. */
+  /** A second line under the label. */
+  description?: string;
+  /** Number (#), percent (%) or currency ($): shows that icon before the label. In columns mode no icon unless set. */
   type?: DataGridValueType;
-  /** The input or formula that produces the values, shown in the second column. */
-  formula: string;
-  /** One already-formatted value per period, in the order of `periods`. */
-  values: string[];
+  /** Periods mode: the input or formula, shown in the second column. */
+  formula?: React.ReactNode;
+  /** Periods mode: one value per period, in the order of `periods`. Strings or any node. */
+  values?: React.ReactNode[];
+  /** Columns mode: one cell per column `key`. */
+  cells?: Record<string, React.ReactNode>;
 }
 
 export interface DataGridGroup {
@@ -47,16 +61,35 @@ export interface DataGridGroup {
   rows: DataGridRow[];
 }
 
+export interface DataGridColumn {
+  /** The key of the cell in each row's `cells`. */
+  key: string;
+  header: string;
+  /** Width in px. Defaults to 160. */
+  width?: number;
+  align?: 'left' | 'right';
+}
+
 export interface DataGridBlockProps {
-  /** Title of the grid. */
   title?: string;
-  /** Header of the first column. */
+  /** Header of the first (label) column. */
   labelHeader?: string;
-  /** Header of the second column. */
+  /** Periods mode: header of the formula column. */
   formulaHeader?: string;
-  /** The period columns, for example `['Jan \'25', 'Feb \'25']`. */
+  /** Periods mode: the period columns, for example `['Jan \'25', 'Feb \'25']`. */
   periods?: string[];
+  /** Columns mode: the columns after the label column. When set, rows use `cells` and there is no formula column. */
+  columns?: DataGridColumn[];
   groups?: DataGridGroup[];
+  /** Adds a checkbox column with select-all in the header. */
+  selectable?: boolean;
+  /** Row ids selected at first. */
+  defaultSelected?: string[];
+  onSelectionChange?: (ids: string[]) => void;
+  /** Periods mode: a − / + control in the search row that shows fewer or more period columns. */
+  periodStepper?: boolean;
+  /** Periods mode: how many periods show at first. Defaults to all of them. */
+  defaultVisiblePeriods?: number;
   /** Demonstrates the states the Figma block ships with. */
   state?: DataGridBlockState;
   searchPlaceholder?: string;
@@ -77,55 +110,104 @@ const TYPE_ICON: Record<DataGridValueType, React.ReactNode> = {
 };
 
 /* ------------------------------------------------------------------ *
+ * Sparkline — the Figma "Chart" cell
+ * ------------------------------------------------------------------ */
+export interface DataGridSparklineProps {
+  data: number[];
+  /** Defaults to orange, the first colour of the chart palette. */
+  tone?: DataGridTone;
+  width?: number;
+  height?: number;
+  /** Read out instead of the line, for example "Up 12% this month". Without it the line is decorative. */
+  'aria-label'?: string;
+}
+
+export const DataGridSparkline: React.FC<DataGridSparklineProps> = ({ data, tone = 'orange', width = 120, height = 28, ...rest }) => {
+  if (data.length < 2) return null;
+  const min = Math.min(...data);
+  const max = Math.max(...data);
+  const span = max - min || 1;
+  const pts = data
+    .map((v, i) => `${((i / (data.length - 1)) * (width - 2) + 1).toFixed(1)},${(height - 1 - ((v - min) / span) * (height - 2)).toFixed(1)}`)
+    .join(' ');
+  const label = rest['aria-label'];
+  return (
+    <svg
+      className={[styles.sparkline, styles[`tone--${tone}`]].join(' ')}
+      width={width}
+      height={height}
+      viewBox={`0 0 ${width} ${height}`}
+      role={label ? 'img' : undefined}
+      aria-label={label}
+      aria-hidden={label ? undefined : true}
+    >
+      <polyline points={pts} fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+};
+
+/* ------------------------------------------------------------------ *
  * Sample data — replace with your own
  * ------------------------------------------------------------------ */
-const SAMPLE_PERIODS = ["Jan '25", "Feb '25", "Mar '25", "Apr '25", "May '25", "Jun '25"];
+const SAMPLE_PERIODS = ["Jan '25", "Feb '25", "Mar '25", "Apr '25", "May '25", "Jun '25", "Jul '25", "Aug '25"];
+const same = (v: string) => Array(8).fill(v) as string[];
 
 const SAMPLE_GROUPS: DataGridGroup[] = [
   {
     label: 'Inbound',
     rows: [
-      { label: 'Inbound leads (initial)', formula: '100', values: ['100', '103', '106', '109', '113', '116'] },
-      { label: 'Inbound lead growth', type: 'percent', formula: '3%', values: ['3%', '3%', '3%', '3%', '3%', '3%'] },
-      { label: 'Inbound lead marketing booked', type: 'percent', formula: '5%', values: ['5%', '5%', '5%', '5%', '5%', '5%'] },
+      { label: 'Inbound leads (initial)', formula: '100', values: ['100', '103', '106', '109', '113', '116', '119', '123'] },
+      { label: 'Inbound lead growth', type: 'percent', formula: '3%', values: same('3%') },
+      { label: 'Inbound lead marketing booked', type: 'percent', formula: '5%', values: same('5%') },
     ],
   },
   {
     label: 'Outbound',
     rows: [
-      { label: 'Outbound messages sent', formula: '1000', values: ['1000', '1000', '1000', '1000', '1000', '1000'] },
-      { label: 'Outbound lead marketing booked', type: 'percent', formula: '2%', values: ['2%', '2%', '2%', '2%', '2%', '2%'] },
+      { label: 'Outbound messages sent', formula: '1000', values: same('1000') },
+      { label: 'Outbound lead marketing booked', type: 'percent', formula: '2%', values: same('2%') },
     ],
   },
   {
     label: 'Sales assumptions',
     rows: [
-      { label: 'Existing customers (initial)', formula: '5', values: ['5', '5', '5', '5', '5', '5'] },
-      { label: 'Meeting demo', type: 'percent', formula: '50%', values: ['50%', '50%', '50%', '50%', '50%', '50%'] },
-      { label: 'Demo closed won', type: 'percent', formula: '50%', values: ['50%', '50%', '50%', '50%', '50%', '50%'] },
-      { label: 'ACV', type: 'currency', formula: '$15,000', values: ['$15,000', '$15,000', '$15,000', '$15,000', '$15,000', '$15,000'] },
-      { label: 'Churn rate', type: 'percent', formula: '10%', values: ['10%', '10%', '10%', '10%', '10%', '10%'] },
+      { label: 'Existing customers (initial)', formula: '5', values: same('5') },
+      { label: 'Meeting demo', type: 'percent', formula: '50%', values: same('50%') },
+      { label: 'Demo closed won', type: 'percent', formula: '50%', values: same('50%') },
+      { label: 'ACV', type: 'currency', formula: '$15,000', values: same('$15,000') },
+      { label: 'Churn rate', type: 'percent', formula: '10%', values: same('10%') },
     ],
   },
   {
     label: 'Sales funnel',
     rows: [
-      { label: 'Total meetings held', formula: '45', values: ['45', '46', '48', '49', '51', '53'] },
+      { label: 'Total meetings held', formula: '45', values: ['45', '46', '48', '49', '51', '53', '54', '56'] },
     ],
   },
 ];
 
-/** The three columns that do not scroll sideways are fixed; the period columns share the rest. */
+/* Column widths: the sticky columns are fixed; period columns share whatever is left. */
+const CHECK_W = 44;
 const LABEL_W = 300;
 const FORMULA_W = 140;
 const PERIOD_W = 130;
+const COLUMN_W = 160;
+
+const cx = (...c: Array<string | false | undefined>) => c.filter(Boolean).join(' ');
+const rowId = (r: DataGridRow) => r.id ?? r.label;
 
 export const DataGridBlock: React.FC<DataGridBlockProps> = ({
   title = 'SaaS Revenue',
   labelHeader = 'Inputs',
   formulaHeader = 'Formula',
   periods = SAMPLE_PERIODS,
+  columns,
   groups = SAMPLE_GROUPS,
+  selectable = false,
+  defaultSelected,
+  onSelectionChange,
+  periodStepper = false,
+  defaultVisiblePeriods,
   state = 'default',
   searchPlaceholder = 'Search variables',
   scenario = 'Select a scenario',
@@ -134,7 +216,13 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
   className,
 }) => {
   const [query, setQuery] = React.useState('');
+  const [selected, setSelected] = React.useState<string[]>(defaultSelected ?? []);
+  const [periodCount, setPeriodCount] = React.useState(() =>
+    Math.max(1, Math.min(periods.length, defaultVisiblePeriods ?? periods.length)));
   const searchId = React.useId();
+
+  const isColumns = Boolean(columns);
+  const shownPeriods = periods.slice(0, Math.min(periodCount, periods.length));
 
   const needle = query.trim().toLowerCase();
   const visible = React.useMemo(() => {
@@ -143,79 +231,125 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
     const toned = groups.map((g, i) => ({ ...g, tone: g.tone ?? TONE_ORDER[i % TONE_ORDER.length] }));
     if (!needle) return toned;
     return toned
-      .map((g) => ({ ...g, rows: g.rows.filter((r) => r.label.toLowerCase().includes(needle)) }))
+      .map((g) => ({ ...g, rows: g.rows.filter((r) => `${r.label} ${r.description ?? ''}`.toLowerCase().includes(needle)) }))
       .filter((g) => g.rows.length > 0);
   }, [groups, needle, state]);
 
-  const colSpan = 2 + periods.length;
-  const tableMinWidth = LABEL_W + FORMULA_W + PERIOD_W * periods.length;
+  // ---- selection (select-all acts on the rows you can see) ----
+  const visibleIds = visible.flatMap((g) => g.rows.map(rowId));
+  const selectedVisible = visibleIds.filter((id) => selected.includes(id));
+  const allOn = visibleIds.length > 0 && selectedVisible.length === visibleIds.length;
+  const someOn = selectedVisible.length > 0 && !allOn;
+  const commit = (next: string[]) => { setSelected(next); onSelectionChange?.(next); };
+  const toggle = (id: string) => commit(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id]);
+  const toggleAll = () => commit(allOn
+    ? selected.filter((id) => !visibleIds.includes(id))
+    : Array.from(new Set([...selected, ...visibleIds])));
+
+  // ---- layout ----
+  const valueCols: Array<{ key: string; header: string; width: number; align: 'left' | 'right' }> = columns
+    ? columns.map((c) => ({ key: c.key, header: c.header, width: c.width ?? COLUMN_W, align: c.align ?? 'left' }))
+    : shownPeriods.map((p) => ({ key: p, header: p, width: PERIOD_W, align: 'right' as const }));
+  const checkW = selectable ? CHECK_W : 0;
+  const colSpan = (selectable ? 1 : 0) + 1 + (isColumns ? 0 : 1) + valueCols.length;
+  const tableMinWidth = checkW + LABEL_W + (isColumns ? 0 : FORMULA_W) + valueCols.reduce((s, c) => s + c.width, 0);
   const style = {
+    '--dg-check-w': `${checkW}px`,
     '--dg-label-w': `${LABEL_W}px`,
-    '--dg-formula-w': `${FORMULA_W}px`,
-    '--dg-period-w': `${PERIOD_W}px`,
     maxHeight: maxHeight === undefined ? undefined : typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight,
   } as React.CSSProperties;
 
   const header = (
     <thead>
       <tr>
-        <th scope="col" className={[styles.th, styles.stickyLabel].join(' ')}>{labelHeader}</th>
-        <th scope="col" className={[styles.th, styles.stickyFormula, styles.divided].join(' ')}>{formulaHeader}</th>
-        {periods.map((p) => (
-          <th key={p} scope="col" className={[styles.th, styles.num, styles.divided].join(' ')}>{p}</th>
+        {selectable ? (
+          <th scope="col" className={cx(styles.th, styles.stickyCheck, styles.checkCell)}>
+            <Checkbox
+              aria-label="Select all rows"
+              checked={allOn}
+              indeterminate={someOn}
+              onChange={toggleAll}
+              disabled={state !== 'default' || visibleIds.length === 0}
+            />
+          </th>
+        ) : null}
+        <th scope="col" className={cx(styles.th, styles.stickyLabel)}>{labelHeader}</th>
+        {!isColumns ? <th scope="col" className={cx(styles.th, styles.stickyFormula, styles.divided)}>{formulaHeader}</th> : null}
+        {valueCols.map((c) => (
+          <th key={c.key} scope="col" className={cx(styles.th, styles.divided, c.align === 'right' && styles.num)}>{c.header}</th>
         ))}
       </tr>
     </thead>
   );
 
-  let body: React.ReactNode;
+  let body: React.ReactNode = null;
   if (state === 'loading') {
     body = (
       <tbody aria-busy="true">
         {Array.from({ length: 8 }).map((_, i) => (
           <tr key={i}>
-            <td className={[styles.td, styles.stickyLabel].join(' ')}><Skeleton variant="text" width={150} height={12} /></td>
-            <td className={[styles.td, styles.stickyFormula, styles.divided].join(' ')}><Skeleton variant="text" width={56} height={12} /></td>
-            {periods.map((p) => (
-              <td key={p} className={[styles.td, styles.num, styles.divided].join(' ')}><Skeleton variant="text" width={48} height={12} /></td>
+            {selectable ? <td className={cx(styles.td, styles.stickyCheck, styles.checkCell)} /> : null}
+            <td className={cx(styles.td, styles.stickyLabel)}><Skeleton variant="text" width={150} height={12} /></td>
+            {!isColumns ? <td className={cx(styles.td, styles.stickyFormula, styles.divided)}><Skeleton variant="text" width={56} height={12} /></td> : null}
+            {valueCols.map((c) => (
+              <td key={c.key} className={cx(styles.td, styles.divided, c.align === 'right' && styles.num)}><Skeleton variant="text" width={48} height={12} /></td>
             ))}
           </tr>
         ))}
       </tbody>
     );
-  } else if (visible.length === 0) {
-    body = null;
-  } else {
+  } else if (visible.length > 0) {
     body = (
       <tbody>
         {visible.map((group) => {
           const tone = group.tone;
           return (
             <React.Fragment key={group.label}>
-              <tr className={styles.groupRow}>
+              <tr>
                 <th scope="colgroup" colSpan={colSpan} className={styles.groupCell}>
                   <span className={styles.group}>
-                    <span className={[styles.dot, styles[`tone--${tone}`]].join(' ')} aria-hidden="true" />
+                    <span className={cx(styles.dot, styles[`tone--${tone}`])} aria-hidden="true" />
                     {group.label}
                   </span>
                 </th>
               </tr>
-              {group.rows.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row" className={[styles.td, styles.stickyLabel, styles.rowHeader].join(' ')}>
-                    <span className={styles.label}>
-                      <span className={styles.typeIcon} aria-hidden="true">{TYPE_ICON[row.type ?? 'number']}</span>
-                      {row.label}
-                    </span>
-                  </th>
-                  <td className={[styles.td, styles.stickyFormula, styles.divided, styles.formula].join(' ')}>{row.formula}</td>
-                  {periods.map((p, pi) => (
-                    <td key={p} className={[styles.td, styles.num, styles.divided, styles.value, styles[`tone--${tone}`]].join(' ')}>
-                      {row.values[pi] ?? ''}
-                    </td>
-                  ))}
-                </tr>
-              ))}
+              {group.rows.map((row) => {
+                const id = rowId(row);
+                const on = selected.includes(id);
+                const icon = row.type ? TYPE_ICON[row.type] : isColumns ? null : TYPE_ICON.number;
+                return (
+                  <tr key={id} className={on ? styles.selected : undefined} aria-selected={selectable ? on : undefined}>
+                    {selectable ? (
+                      <td className={cx(styles.td, styles.stickyCheck, styles.checkCell)}>
+                        <Checkbox aria-label={`Select ${row.label}`} checked={on} onChange={() => toggle(id)} />
+                      </td>
+                    ) : null}
+                    <th scope="row" className={cx(styles.td, styles.stickyLabel, styles.rowHeader)}>
+                      <span className={styles.label}>
+                        {icon ? <span className={styles.typeIcon} aria-hidden="true">{icon}</span> : null}
+                        <span className={styles.labelText}>
+                          <span className={styles.labelMain}>{row.label}</span>
+                          {row.description ? <span className={styles.labelSub}>{row.description}</span> : null}
+                        </span>
+                      </span>
+                    </th>
+                    {!isColumns ? (
+                      <td className={cx(styles.td, styles.stickyFormula, styles.divided, styles.formula)}>{row.formula}</td>
+                    ) : null}
+                    {isColumns
+                      ? valueCols.map((c) => (
+                        <td key={c.key} className={cx(styles.td, styles.divided, c.align === 'right' && styles.num)}>
+                          {row.cells?.[c.key] ?? null}
+                        </td>
+                      ))
+                      : valueCols.map((c, pi) => (
+                        <td key={c.key} className={cx(styles.td, styles.num, styles.divided, styles.value, styles[`tone--${tone}`])}>
+                          {row.values?.[pi] ?? null}
+                        </td>
+                      ))}
+                  </tr>
+                );
+              })}
             </React.Fragment>
           );
         })}
@@ -224,7 +358,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
   }
 
   return (
-    <div className={[styles.block, className ?? ''].filter(Boolean).join(' ')} style={style}>
+    <div className={cx(styles.block, className)} style={style}>
       <div className={styles.titleBar}>
         <h3 className={styles.title}>{title}</h3>
       </div>
@@ -243,6 +377,27 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
           disabled={state === 'loading'}
           autoComplete="off"
         />
+        {periodStepper && !isColumns ? (
+          <div className={styles.stepper} role="group" aria-label="Period columns">
+            <IconButton
+              icon={Minus}
+              variant="ghost"
+              size="sm"
+              aria-label="Show one period fewer"
+              disabled={periodCount <= 1}
+              onClick={() => setPeriodCount((n) => Math.max(1, n - 1))}
+            />
+            <span className={styles.stepperValue} aria-live="polite">{shownPeriods.length} of {periods.length}</span>
+            <IconButton
+              icon={Plus}
+              variant="ghost"
+              size="sm"
+              aria-label="Show one period more"
+              disabled={periodCount >= periods.length}
+              onClick={() => setPeriodCount((n) => Math.min(periods.length, n + 1))}
+            />
+          </div>
+        ) : null}
         {scenario !== null ? (
           <Button variant="ghost" size="sm" rightIcon={<ChevronDown size={16} />} onClick={onScenarioClick}>
             {scenario}
@@ -252,9 +407,10 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
       <div className={styles.scroller} tabIndex={0} role="region" aria-label={`${title} table`}>
         <table className={styles.table} style={{ minWidth: tableMinWidth }}>
           <colgroup>
+            {selectable ? <col style={{ width: CHECK_W }} /> : null}
             <col style={{ width: LABEL_W }} />
-            <col style={{ width: FORMULA_W }} />
-            <col span={periods.length} />
+            {!isColumns ? <col style={{ width: FORMULA_W }} /> : null}
+            {isColumns ? valueCols.map((c) => <col key={c.key} style={{ width: c.width }} />) : <col span={valueCols.length} />}
           </colgroup>
           {header}
           {body}
