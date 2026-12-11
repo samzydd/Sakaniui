@@ -7,7 +7,7 @@ All notable changes to `@sakaniui/react` are documented here.
 ### Changed
 
 - **The row or column you are dragging fades to 40%** in `Table` (and so `DataTableBlock`) and `DataGridBlock`. 0.25.0 faded it to 28%, which left the text too faint to read while you carry it. The drop beam is unchanged. Nothing to change in your code.
-- **A lighter picture follows your cursor when you drag a row or column.** `Table` (and `DataTableBlock`) and `DataGridBlock` used the browser's own snapshot of the row, which came with a heavy shadow the browser chooses. They now draw their own: a flat copy of the row (or the column header) on the surface colour with a thin border, rounded corners and a very faint shadow, held where you grabbed it, and in dark mode too. For a grid wider than the screen it shows the part you can see. Nothing to change in your code.
+- **A cleaner row follows your cursor when you drag a row or column.** `Table` (and `DataTableBlock`) and `DataGridBlock` used the browser's own drag picture, which the operating system wraps in a heavy grey shadow that CSS can't reach. They now hide that picture and draw the row themselves, in the page: a copy of the row (or the column header) on the surface colour with a thin border, rounded corners and a quiet two-layer shadow that fades in as you pick it up, held where you grabbed it and following the cursor. It has a darker shadow in dark mode, shows only the part you can see on a grid wider than the screen, and doesn't animate under reduced motion. Nothing to change in your code.
 
 ## 0.25.0
 

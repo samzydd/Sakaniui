@@ -1,16 +1,16 @@
 import type React from 'react';
-
-/** Breathing room around the preview so its faint shadow is part of the picture the browser takes. */
-const PAD = 4;
+import styles from './dragPreview.module.css';
 
 /**
- * The picture that follows the cursor while a table row (or a column header) is dragged.
+ * The row that follows the cursor while a table row (or a column header) is dragged. Shared by `Table` and
+ * `DataGridBlock`.
  *
- * The browser's own snapshot of a `<tr>` comes with whatever the platform wraps around it. This builds the picture
- * instead: a flat copy of the row on the surface colour with a thin border, rounded corners and a very faint
- * shadow, held where you grabbed it. Shared by `Table` and `DataGridBlock`.
+ * The browser's own drag picture can't be styled: the operating system draws a heavy shadow around it that no CSS
+ * reaches. So the browser gets an invisible picture, and this draws the row itself, in the page: a copy of the row
+ * on the surface colour with a thin border, rounded corners and a quiet two-layer shadow (dragPreview.module.css),
+ * held where you grabbed it and moved with the cursor on every `dragover`. It goes when the drag ends.
  *
- * Call it from `onDragStart`, with the `<tr>` (or `<th>`) being dragged. It removes itself right after.
+ * Call it from `onDragStart`, with the `<tr>` (or `<th>`) being dragged.
  */
 export function setTableDragPreview(e: React.DragEvent, source: HTMLElement) {
   const table = source.closest('table');
@@ -18,14 +18,16 @@ export function setTableDragPreview(e: React.DragEvent, source: HTMLElement) {
 
   const rect = source.getBoundingClientRect();
   const isRow = source.tagName === 'TR';
-  // A row can be wider than the screen (a grid that scrolls sideways): show the part you can see, from the left.
-  const scroller = table.parentElement;
-  const width = Math.min(rect.width, scroller ? scroller.clientWidth : rect.width);
+
+  // A row can be wider than its scroller (a grid that scrolls sideways): show only the part you can see, in place.
+  const view = (table.parentElement ?? table).getBoundingClientRect();
+  const left = Math.max(rect.left, view.left);
+  const width = Math.max(Math.min(rect.right, view.right) - left, 48);
 
   // A table of its own, so the copy lays out as it does in the real one: each cell keeps the width it has now.
   const copy = document.createElement('table');
   copy.className = table.className;
-  copy.style.cssText = `width:${rect.width}px;min-width:0;table-layout:fixed;border-collapse:collapse;margin:0;`;
+  copy.style.cssText = `width:${rect.width}px;min-width:0;table-layout:fixed;border-collapse:collapse;margin:0 0 0 ${rect.left - left}px;`;
   const section = document.createElement(isRow ? 'tbody' : 'thead');
   const row = isRow ? (source.cloneNode(true) as HTMLElement) : document.createElement('tr');
   if (!isRow) row.appendChild(source.cloneNode(true));
@@ -38,26 +40,39 @@ export function setTableDragPreview(e: React.DragEvent, source: HTMLElement) {
   });
 
   const card = document.createElement('div');
-  card.style.cssText = [
-    `width:${width}px`,
-    'overflow:hidden',
-    'border-radius:8px',
-    'border:1px solid var(--color-border-default)',
-    'background:var(--color-bg-surface)',
-    'box-shadow:0 1px 4px rgba(16,15,12,0.03)',
-  ].join(';');
+  card.className = styles.card;
+  card.style.width = `${width}px`;
   card.appendChild(copy);
 
-  const wrap = document.createElement('div');
-  wrap.setAttribute('aria-hidden', 'true');
-  wrap.style.cssText = `position:fixed;top:-10000px;left:0;width:${width + 2 + PAD * 2}px;padding:${PAD}px;pointer-events:none;`;
+  const ghost = document.createElement('div');
+  ghost.setAttribute('aria-hidden', 'true');
   // Dark or forced-light scopes are classes on an ancestor, so carry the nearest one across.
   const scope = source.closest('.dark, .force-light');
-  if (scope) wrap.className = scope.classList.contains('dark') ? 'dark' : 'force-light';
-  wrap.appendChild(card);
-  document.body.appendChild(wrap);
+  ghost.className = [styles.ghost, scope ? (scope.classList.contains('dark') ? 'dark' : 'force-light') : ''].filter(Boolean).join(' ');
+  ghost.appendChild(card);
 
-  const grabX = Math.min(Math.max(e.clientX - rect.left, 0), width - 24);
-  e.dataTransfer.setDragImage(wrap, grabX + PAD + 1, e.clientY - rect.top + PAD + 1);
-  setTimeout(() => wrap.remove(), 0);
+  // Held where you grabbed it, and it starts exactly over the row so it lifts off in place.
+  const grabX = e.clientX - left;
+  const grabY = e.clientY - rect.top;
+  const place = (x: number, y: number) => { ghost.style.translate = `${Math.round(x - grabX)}px ${Math.round(y - grabY)}px`; };
+  ghost.style.translate = `${Math.round(left)}px ${Math.round(rect.top)}px`;
+  document.body.appendChild(ghost);
+
+  // The browser's picture: one transparent pixel, so there's nothing for it to draw a shadow around.
+  const blank = document.createElement('div');
+  blank.style.cssText = 'position:fixed;top:-100px;left:0;width:1px;height:1px;opacity:0;pointer-events:none;';
+  document.body.appendChild(blank);
+  e.dataTransfer.setDragImage(blank, 0, 0);
+  setTimeout(() => blank.remove(), 0);
+
+  const off = new AbortController();
+  const opts = { capture: true, signal: off.signal } as const;
+  let moving = false;
+  const end = () => { off.abort(); ghost.remove(); };
+  document.addEventListener('dragover', (ev) => { moving = true; place(ev.clientX, ev.clientY); }, opts);
+  document.addEventListener('drop', end, opts);
+  document.addEventListener('dragend', end, opts);
+  // If the source row unmounts mid-drag its dragend never reaches the document; the first mouse move after the drag
+  // (mouse events are held back during one) cleans up instead.
+  document.addEventListener('mousemove', () => { if (moving) end(); }, opts);
 }
