@@ -117,12 +117,46 @@
 .divided { border-left: var(--border-width-100) solid var(--color-border-subtle); }
 
 /* the first two columns stay put while the periods scroll */
-.stickyCheck { position: sticky; left: 0; z-index: 1; }
-.stickyLabel { position: sticky; left: var(--dg-check-w); z-index: 1; }
-.stickyFormula { position: sticky; left: calc(var(--dg-check-w) + var(--dg-label-w)); z-index: 1; }
+.stickyDrag { position: sticky; left: 0; z-index: 1; }
+.stickyCheck { position: sticky; left: var(--dg-drag-w); z-index: 1; }
+.stickyLabel { position: sticky; left: calc(var(--dg-drag-w) + var(--dg-check-w)); z-index: 1; }
+.stickyFormula { position: sticky; left: calc(var(--dg-drag-w) + var(--dg-check-w) + var(--dg-label-w)); z-index: 1; }
+.th.stickyDrag,
 .th.stickyCheck,
 .th.stickyLabel,
 .th.stickyFormula { z-index: 3; }
+
+/* the drag-handle column (Figma: Drag handle / Header drag cells) */
+.dragCell { padding: 0 var(--space-4) 0 var(--space-12); text-align: left; }
+
+/* the grip: hidden until you point at its row or column, like Table's. Always there for keyboard focus. */
+.grip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  width: 16px;
+  height: 20px;
+  border-radius: var(--radius-sm);
+  color: var(--color-fg-subtle);
+  cursor: grab;
+  opacity: 0;
+  transition: opacity var(--transition-base), color var(--transition-base);
+}
+.grip:active { cursor: grabbing; }
+.grip[aria-disabled='true'] { cursor: not-allowed; }
+tr:hover > * > .grip:not([aria-disabled='true']),
+.th:hover .grip,
+.dragging .grip,
+.colDragging .grip { opacity: 1; }
+.grip:hover:not([aria-disabled='true']) { color: var(--color-fg-default); }
+.grip:focus-visible { opacity: 1; outline: 2px solid var(--color-border-focus); outline-offset: 1px; }
+@media (hover: none) { .grip:not([aria-disabled='true']) { opacity: 1; } }
+
+/* a header cell that holds a grip: grip, then the text */
+.thInner { display: inline-flex; align-items: center; gap: var(--space-4); }
+.thInnerEnd { flex-direction: row; }
+.gripCol { cursor: grab; }
 
 /* the checkbox column (Figma: Checkbox / Header checkbox cells) */
 .checkCell { padding: 0 var(--space-12); text-align: center; }
@@ -182,6 +216,24 @@
   background: color-mix(in srgb, var(--color-fg-default) 4%, transparent);
 }
 .rowClickable { cursor: pointer; }
+/* Reordering: the row being dragged fades, and an accent line shows where it will land. The line is an inset
+   shadow on every cell so the sticky columns show it too. */
+.dragging > * { opacity: 0.5; }
+.dropBefore > * { box-shadow: inset 0 2px 0 0 var(--color-accent-default); }
+.dropAfter > * { box-shadow: inset 0 -2px 0 0 var(--color-accent-default); }
+.dropIn > * { box-shadow: inset 0 -2px 0 0 var(--color-accent-default); }
+.colDragging { opacity: 0.5; }
+/* the vertical line for a dragged column, as tall as the table; above the sticky cells, below the header */
+.colLine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 2px;
+  z-index: 2;
+  background: var(--color-accent-default);
+  pointer-events: none;
+}
+
 /* a selected row: a wash on every cell, sticky ones included */
 .selected > * { background: var(--color-bg-soft); }
 .formula { color: var(--color-fg-default); }

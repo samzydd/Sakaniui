@@ -101,6 +101,25 @@ export const LaunchPlan: Story = {
   },
 };
 
+/** A drag handle on every row (it shows on hover; Tab to it and use ↑ / ↓ from the keyboard). Rows move inside a group
+ * or into another one, and every move is announced to screen readers. Searching turns it off. */
+export const ReorderRows: Story = { args: { reorderable: true } };
+
+/** `reorderAcrossGroups={false}` keeps each row inside its own group. */
+export const ReorderWithinGroups: Story = { args: { reorderable: true, reorderAcrossGroups: false } };
+
+/** A handle on each value column header (← / → from the keyboard). The label and formula columns stay put. */
+export const ReorderColumns: Story = { args: { reorderableColumns: true, periodStepper: true, defaultVisiblePeriods: 6 } };
+
+/** Both at once, on the non-number example: tasks move between teams, columns move left and right. */
+export const LaunchPlanReorder: Story = {
+  args: {
+    ...LaunchPlan.args,
+    reorderable: true,
+    reorderableColumns: true,
+  },
+};
+
 export const DarkMode: Story = {
   args: { selectable: true, periodStepper: true },
   decorators: [(S) => <div className="dark" style={{ padding: 20, background: 'var(--color-bg-canvas)' }}><S /></div>],
