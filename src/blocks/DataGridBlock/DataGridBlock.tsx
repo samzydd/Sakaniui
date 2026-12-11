@@ -664,12 +664,12 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
           </div>
         ) : null}
         {hover.highlight}
-        {/* The drop lines open from their middle like a beam; keyed by place so each new gap plays it again. */}
+        {/* The drop lines are a streak of light that spreads from the middle; keyed by place so each new gap plays it again. */}
         {rowOver && dragRow !== null ? (
-          <span key={`r${rowOver.y}`} className={styles.rowLine} style={{ translate: `0 ${rowOver.y - 1}px`, width: rowOver.w }} />
+          <span key={`r${rowOver.y}`} className={styles.rowLine} style={{ translate: `0 ${rowOver.y - 6}px`, width: rowOver.w }} />
         ) : null}
         {colOver && dragCol !== null && colOver.key !== dragCol ? (
-          <span key={`c${colOver.x}`} className={styles.colLine} style={{ translate: `${colOver.x - 1}px 0`, height: colOver.height }} />
+          <span key={`c${colOver.x}`} className={styles.colLine} style={{ translate: `${colOver.x - 6}px 0`, height: colOver.height }} />
         ) : null}
       </div>
     </div>
