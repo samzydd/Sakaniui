@@ -1,11 +1,14 @@
 import type React from 'react';
 
+/** Breathing room around the preview so its faint shadow is part of the picture the browser takes. */
+const PAD = 4;
+
 /**
  * The picture that follows the cursor while a table row (or a column header) is dragged.
  *
  * The browser's own snapshot of a `<tr>` comes with whatever the platform wraps around it. This builds the picture
- * instead: a flat copy of the row on the surface colour with a thin border and rounded corners, and no shadow at
- * all, held where you grabbed it. Shared by `Table` and `DataGridBlock`.
+ * instead: a flat copy of the row on the surface colour with a thin border, rounded corners and a very faint
+ * shadow, held where you grabbed it. Shared by `Table` and `DataGridBlock`.
  *
  * Call it from `onDragStart`, with the `<tr>` (or `<th>`) being dragged. It removes itself right after.
  */
@@ -41,12 +44,13 @@ export function setTableDragPreview(e: React.DragEvent, source: HTMLElement) {
     'border-radius:8px',
     'border:1px solid var(--color-border-default)',
     'background:var(--color-bg-surface)',
+    'box-shadow:0 1px 4px rgba(16,15,12,0.03)',
   ].join(';');
   card.appendChild(copy);
 
   const wrap = document.createElement('div');
   wrap.setAttribute('aria-hidden', 'true');
-  wrap.style.cssText = `position:fixed;top:-10000px;left:0;width:${width + 2}px;pointer-events:none;`;
+  wrap.style.cssText = `position:fixed;top:-10000px;left:0;width:${width + 2 + PAD * 2}px;padding:${PAD}px;pointer-events:none;`;
   // Dark or forced-light scopes are classes on an ancestor, so carry the nearest one across.
   const scope = source.closest('.dark, .force-light');
   if (scope) wrap.className = scope.classList.contains('dark') ? 'dark' : 'force-light';
@@ -54,6 +58,6 @@ export function setTableDragPreview(e: React.DragEvent, source: HTMLElement) {
   document.body.appendChild(wrap);
 
   const grabX = Math.min(Math.max(e.clientX - rect.left, 0), width - 24);
-  e.dataTransfer.setDragImage(wrap, grabX + 1, e.clientY - rect.top + 1);
+  e.dataTransfer.setDragImage(wrap, grabX + PAD + 1, e.clientY - rect.top + PAD + 1);
   setTimeout(() => wrap.remove(), 0);
 }
