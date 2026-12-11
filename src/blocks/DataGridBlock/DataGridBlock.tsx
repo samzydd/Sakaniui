@@ -11,7 +11,8 @@
  *  - **Columns**: pass `columns` and give each row `cells`, for anything else (tasks, accounts, people).
  *    A cell is any node: text, a `Badge`, an `Avatar`, a `Button`, a `DataGridSparkline`...
  *
- * `selectable` adds a checkbox column with select-all. With a `maxHeight` the header stays put while the
+ * `selectable` adds a checkbox column with select-all; clicking anywhere on a row toggles it (buttons, links and
+ * inputs inside a cell keep their own click). With a `maxHeight` the header stays put while the
  * rows scroll. Like the other blocks it is a composition example: copy the file to change more.
  */
 
@@ -246,6 +247,14 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
     ? selected.filter((id) => !visibleIds.includes(id))
     : Array.from(new Set([...selected, ...visibleIds])));
 
+  // A click anywhere on the row toggles it, except on something interactive (a button, link or input in a
+  // cell, or the checkbox itself, which toggles on its own) and while text is being selected.
+  const onRowClick = (e: React.MouseEvent, id: string) => {
+    if ((e.target as HTMLElement).closest('a, button, input, select, textarea, label, [role="button"], [data-dg-no-select]')) return;
+    if (window.getSelection()?.toString()) return;
+    toggle(id);
+  };
+
   // ---- layout ----
   const valueCols: Array<{ key: string; header: string; width: number; align: 'left' | 'right' }> = columns
     ? columns.map((c) => ({ key: c.key, header: c.header, width: c.width ?? COLUMN_W, align: c.align ?? 'left' }))
@@ -318,7 +327,12 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
                 const on = selected.includes(id);
                 const icon = row.type ? TYPE_ICON[row.type] : isColumns ? null : TYPE_ICON.number;
                 return (
-                  <tr key={id} className={on ? styles.selected : undefined} aria-selected={selectable ? on : undefined}>
+                  <tr
+                    key={id}
+                    className={cx(styles.row, selectable && styles.rowClickable, on && styles.selected)}
+                    aria-selected={selectable ? on : undefined}
+                    onClick={selectable ? (e) => onRowClick(e, id) : undefined}
+                  >
                     {selectable ? (
                       <td className={cx(styles.td, styles.stickyCheck, styles.checkCell)}>
                         <Checkbox aria-label={`Select ${row.label}`} checked={on} onChange={() => toggle(id)} />

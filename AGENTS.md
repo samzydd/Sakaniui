@@ -336,7 +336,7 @@ of `number | percent | currency`, `formula` and `values` as already-formatted st
 the rows scroll under a sticky header. It is not only for numbers: pass `columns` (`{ key, header, width?, align? }[]`) and
 give each row `cells` keyed by column, and any cell can hold a `Badge`, an `Avatar`, a `Button` or a `DataGridSparkline`
 (tasks, accounts, people). `selectable` adds a checkbox column with select-all (`defaultSelected`, `onSelectionChange`,
-ids default to the label). `periodStepper` adds a − / + control that shows fewer or more period columns
+ids default to the label); clicking anywhere on a row also toggles it, except on buttons, links or inputs in a cell. `periodStepper` adds a − / + control that shows fewer or more period columns
 (`defaultVisiblePeriods`). Rows take an optional `description` shown under the label.
 `LiveMapBlock` is a live payments map (a dotted globe with ranked, sized dots, a ranked city list that becomes a
 city's detail, region filters, a metric switch and a replay of the day). Use it for "where is the money coming from"

@@ -173,8 +173,11 @@
   color: var(--color-fg-muted);
 }
 
-/* a selected row: a faint wash on every cell, sticky ones included */
-.selected > * { background: var(--color-bg-subtle); }
+/* hover and selected washes go on every cell so the sticky ones follow; selected wins over hover */
+.row:hover > * { background: var(--color-bg-subtle); }
+.rowClickable { cursor: pointer; }
+.selected > *,
+.selected:hover > * { background: var(--color-bg-soft); }
 .formula { color: var(--color-fg-default); }
 .value { font-weight: 500; }
 
