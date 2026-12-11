@@ -11,8 +11,8 @@
  *  - **Columns**: pass `columns` and give each row `cells`, for anything else (tasks, accounts, people).
  *    A cell is any node: text, a `Badge`, an `Avatar`, a `Button`, a `DataGridSparkline`...
  *
- * `selectable` adds a checkbox column with select-all; clicking anywhere on a row toggles it (buttons, links and
- * inputs inside a cell keep their own click). With a `maxHeight` the header stays put while the
+ * Rows share the design system's gliding hover highlight. `selectable` adds a checkbox column with select-all;
+ * clicking anywhere on a row toggles it (buttons, links and inputs inside a cell keep their own click). With a `maxHeight` the header stays put while the
  * rows scroll. Like the other blocks it is a composition example: copy the file to change more.
  */
 
@@ -29,6 +29,7 @@ import { IconButton } from '../../components/IconButton';
 import { Checkbox } from '../../components/Checkbox';
 import { EmptyState } from '../../components/EmptyState';
 import { Skeleton } from '../../components/Skeleton';
+import { useHoverHighlight } from '../../lib/useHoverHighlight';
 import styles from './DataGridBlock.module.css';
 
 export type DataGridBlockState = 'default' | 'loading' | 'empty';
@@ -221,6 +222,8 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
   const [periodCount, setPeriodCount] = React.useState(() =>
     Math.max(1, Math.min(periods.length, defaultVisiblePeriods ?? periods.length)));
   const searchId = React.useId();
+  // The same flowing highlight as Table, Menu and the lists: one wash glides from row to row.
+  const hover = useHoverHighlight<HTMLDivElement>();
 
   const isColumns = Boolean(columns);
   const shownPeriods = periods.slice(0, Math.min(periodCount, periods.length));
@@ -329,7 +332,8 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
                 return (
                   <tr
                     key={id}
-                    className={cx(styles.row, selectable && styles.rowClickable, on && styles.selected)}
+                    data-hover-item=""
+                    className={cx(selectable && styles.rowClickable, on && styles.selected)}
                     aria-selected={selectable ? on : undefined}
                     onClick={selectable ? (e) => onRowClick(e, id) : undefined}
                   >
@@ -418,7 +422,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
           </Button>
         ) : null}
       </div>
-      <div className={styles.scroller} tabIndex={0} role="region" aria-label={`${title} table`}>
+      <div ref={hover.ref} {...hover.groupProps} className={styles.scroller} tabIndex={0} role="region" aria-label={`${title} table`}>
         <table className={styles.table} style={{ minWidth: tableMinWidth }}>
           <colgroup>
             {selectable ? <col style={{ width: CHECK_W }} /> : null}
@@ -434,6 +438,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
             <EmptyState type="no-results" />
           </div>
         ) : null}
+        {hover.highlight}
       </div>
     </div>
   );

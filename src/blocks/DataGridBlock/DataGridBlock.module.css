@@ -173,11 +173,17 @@
   color: var(--color-fg-muted);
 }
 
-/* hover and selected washes go on every cell so the sticky ones follow; selected wins over hover */
-.row:hover > * { background: var(--color-bg-subtle); }
+/* Hover: the shared gliding highlight (useHoverHighlight), the same as Table and the menus. The sticky cells
+   are opaque, so the highlight is drawn over the rows as a faint wash instead of under them, and it follows the
+   pointer across the sticky columns too. z-index 1 and last in the scroller puts it above the sticky cells
+   (also 1) and below the header (2). */
+.scroller > span[aria-hidden='true'] {
+  z-index: 1;
+  background: color-mix(in srgb, var(--color-fg-default) 4%, transparent);
+}
 .rowClickable { cursor: pointer; }
-.selected > *,
-.selected:hover > * { background: var(--color-bg-soft); }
+/* a selected row: a wash on every cell, sticky ones included */
+.selected > * { background: var(--color-bg-soft); }
 .formula { color: var(--color-fg-default); }
 .value { font-weight: 500; }
 
