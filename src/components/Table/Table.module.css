@@ -228,8 +228,8 @@
 }
 
 /* ---- drag to reorder ---- */
-/* the row you are holding fades right down so the drop beam (see DropBeam) stays the thing you see */
-.bodyRow--dragging { opacity: 0.28; }
+/* the row you are holding fades back (still readable) so the drop beam (see DropBeam) stays the thing you see */
+.bodyRow--dragging { opacity: 0.4; }
 
 /* Fixed-width like .checkCell, for the same reason: in table-layout: fixed,
    a column with no explicit width is exactly the one that absorbs slack

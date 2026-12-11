@@ -217,8 +217,8 @@ tr:hover > * > .grip:not([aria-disabled='true']),
 }
 .rowClickable { cursor: pointer; }
 /* Reordering: the row being dragged fades, and a soft line shows where it will land. */
-.dragging > * { opacity: 0.28; }
-.colDragging { opacity: 0.28; }
+.dragging > * { opacity: 0.4; }
+.colDragging { opacity: 0.4; }
 
 /* a selected row: a wash on every cell, sticky ones included */
 .selected > * { background: var(--color-bg-soft); }

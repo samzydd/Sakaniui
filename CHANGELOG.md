@@ -2,6 +2,12 @@
 
 All notable changes to `@sakaniui/react` are documented here.
 
+## Unreleased
+
+### Changed
+
+- **The row or column you are dragging fades to 40%** in `Table` (and so `DataTableBlock`) and `DataGridBlock`. 0.25.0 faded it to 28%, which left the text too faint to read while you carry it. The drop beam is unchanged. Nothing to change in your code.
+
 ## 0.25.0
 
 ### Added
