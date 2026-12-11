@@ -222,12 +222,12 @@ tr:hover > * > .grip:not([aria-disabled='true']),
 }
 .rowClickable { cursor: pointer; }
 /* Reordering: the row being dragged fades, and a soft line shows where it will land. */
-.dragging > * { opacity: 0.5; }
-.colDragging { opacity: 0.5; }
+.dragging > * { opacity: 0.28; }
+.colDragging { opacity: 0.28; }
 
 /* ---- the drop beam ----
    One element over the grid (so it crosses the sticky columns), inside the part of the grid you can see, fading out
-   before the block's border. A 2px core with a faint halo, light grey: clearly there, never dark.
+   before the block's border. A 1px core with a faint halo, light grey: clearly there, never dark.
    1. It opens: a point of light in the middle grows to both ends (feathered, so the ends never look cut).
    2. Two sparks ride out from the middle to the ends while it opens, and a flash blooms in the middle.
    3. While you hold it there it breathes, softly.
@@ -241,8 +241,8 @@ tr:hover > * > .grip:not([aria-disabled='true']),
   pointer-events: none;
   transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.beamRow { height: 8px; }
-.beamCol { width: 8px; }
+.beamRow { height: 6px; }
+.beamCol { width: 6px; }
 
 .beamBody {
   position: absolute;
@@ -270,15 +270,15 @@ tr:hover > * > .grip:not([aria-disabled='true']),
 .beamRow .beamBody::after {
   left: 0;
   right: 0;
-  top: 3px;
-  height: 2px;
+  top: 2.5px;
+  height: 1px;
   background: linear-gradient(90deg, transparent 0%, var(--dg-beam-edge) 16%, var(--dg-beam-core) 50%, var(--dg-beam-edge) 84%, transparent 100%);
 }
 .beamCol .beamBody::after {
   top: 0;
   bottom: 0;
-  left: 3px;
-  width: 2px;
+  left: 2.5px;
+  width: 1px;
   background: linear-gradient(180deg, transparent 0%, var(--dg-beam-edge) 16%, var(--dg-beam-core) 50%, var(--dg-beam-edge) 84%, transparent 100%);
 }
 
@@ -292,8 +292,8 @@ tr:hover > * > .grip:not([aria-disabled='true']),
   background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--dg-beam-spark) 0%, transparent 100%);
   opacity: 0;
 }
-.beamRow .beamPulse { width: 22%; height: 8px; animation: dgFlashX 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.beamCol .beamPulse { width: 8px; height: 22%; animation: dgFlashY 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.beamRow .beamPulse { width: 22%; height: 6px; animation: dgFlashX 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.beamCol .beamPulse { width: 6px; height: 22%; animation: dgFlashY 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 
 /* the two sparks that run out to the ends */
 .beamSpark {
@@ -302,8 +302,8 @@ tr:hover > * > .grip:not([aria-disabled='true']),
   background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--dg-beam-spark) 0%, transparent 100%);
   opacity: 0;
 }
-.beamRow .beamSpark { top: 1px; height: 6px; width: 12%; left: 50%; translate: -50% 0; }
-.beamCol .beamSpark { left: 1px; width: 6px; height: 12%; top: 50%; translate: 0 -50%; }
+.beamRow .beamSpark { top: 1px; height: 4px; width: 12%; left: 50%; translate: -50% 0; }
+.beamCol .beamSpark { left: 1px; width: 4px; height: 12%; top: 50%; translate: 0 -50%; }
 .beamRow .sparkToStart { animation: dgSparkLeft 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .beamRow .sparkToEnd { animation: dgSparkRight 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
 .beamCol .sparkToStart { animation: dgSparkUp 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }

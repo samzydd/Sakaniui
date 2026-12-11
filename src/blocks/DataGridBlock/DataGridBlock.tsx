@@ -681,7 +681,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
         {/* The drop beam: it grows from its middle to both ends when a drag first finds a gap, then glides from gap
             to gap, and at each new gap a flash and two sparks run out from the middle again (keyed by the gap). */}
         {rowOver && dragRow !== null ? (
-          <span className={cx(styles.beam, styles.beamRow)} style={{ translate: `${rowOver.left}px ${rowOver.y - 4}px`, width: rowOver.w }}>
+          <span className={cx(styles.beam, styles.beamRow)} style={{ translate: `${rowOver.left}px ${rowOver.y - 3}px`, width: rowOver.w }}>
             <span className={styles.beamBody}>
               <span key={`p${rowOver.y}`} className={styles.beamPulse} />
               <span key={`a${rowOver.y}`} className={cx(styles.beamSpark, styles.sparkToStart)} />
@@ -690,7 +690,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
           </span>
         ) : null}
         {colOver && dragCol !== null && colOver.key !== dragCol ? (
-          <span className={cx(styles.beam, styles.beamCol)} style={{ translate: `${colOver.x - 4}px ${colOver.top}px`, height: colOver.h }}>
+          <span className={cx(styles.beam, styles.beamCol)} style={{ translate: `${colOver.x - 3}px ${colOver.top}px`, height: colOver.h }}>
             <span className={styles.beamBody}>
               <span key={`p${colOver.x}`} className={styles.beamPulse} />
               <span key={`a${colOver.x}`} className={cx(styles.beamSpark, styles.sparkToStart)} />
