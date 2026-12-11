@@ -1,0 +1,110 @@
+/* The drop beam shared by every table that reorders by drag and drop (Table, DataTableBlock, DataGridBlock).
+   See DropBeam.tsx. Light tints of the text colour: a grey in light mode, a glow in dark mode. */
+.beam {
+  --beam-core: color-mix(in srgb, var(--color-fg-default) 30%, transparent);
+  --beam-edge: color-mix(in srgb, var(--color-fg-default) 13%, transparent);
+  --beam-halo: color-mix(in srgb, var(--color-fg-default) 7%, transparent);
+  --beam-spark: color-mix(in srgb, var(--color-fg-default) 26%, transparent);
+}
+
+/* ---- the drop beam ----
+   One element over the table (so it crosses sticky columns), inside the part of the grid you can see, fading out
+   before the container's border. A 1px core with a faint halo, light grey: clearly there, never dark.
+   1. It opens: a point of light in the middle grows to both ends (feathered, so the ends never look cut).
+   2. Two sparks ride out from the middle to the ends while it opens, and a flash blooms in the middle.
+   3. While you hold it there it breathes, softly.
+   4. Moving to another gap glides it there and runs the flash and the sparks again, instead of redrawing it.
+   Above the sticky cells (z-index 1), level with the header. */
+.beam {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  transition: translate 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.beamRow { height: 6px; }
+.beamCol { width: 6px; }
+
+.beamBody {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 50%;
+}
+.beamRow .beamBody { animation: dgOpenX 640ms cubic-bezier(0.25, 1, 0.5, 1) both, dgAppear 280ms ease-out both; }
+.beamCol .beamBody { animation: dgOpenY 640ms cubic-bezier(0.25, 1, 0.5, 1) both, dgAppear 280ms ease-out both; }
+
+/* the halo, which breathes once the beam is open */
+.beamBody::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-full);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--beam-halo) 0%, transparent 100%);
+  animation: dgBreathe 2.4s ease-in-out 640ms infinite;
+}
+/* the core: brightest in the middle, feathered to nothing at both ends */
+.beamBody::after {
+  content: '';
+  position: absolute;
+  border-radius: var(--radius-full);
+}
+.beamRow .beamBody::after {
+  left: 0;
+  right: 0;
+  top: 2.5px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, var(--beam-edge) 16%, var(--beam-core) 50%, var(--beam-edge) 84%, transparent 100%);
+}
+.beamCol .beamBody::after {
+  top: 0;
+  bottom: 0;
+  left: 2.5px;
+  width: 1px;
+  background: linear-gradient(180deg, transparent 0%, var(--beam-edge) 16%, var(--beam-core) 50%, var(--beam-edge) 84%, transparent 100%);
+}
+
+/* the flash in the middle */
+.beamPulse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  border-radius: var(--radius-full);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--beam-spark) 0%, transparent 100%);
+  opacity: 0;
+}
+.beamRow .beamPulse { width: 22%; height: 6px; animation: dgFlashX 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.beamCol .beamPulse { width: 6px; height: 22%; animation: dgFlashY 620ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* the two sparks that run out to the ends */
+.beamSpark {
+  position: absolute;
+  border-radius: var(--radius-full);
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, var(--beam-spark) 0%, transparent 100%);
+  opacity: 0;
+}
+.beamRow .beamSpark { top: 1px; height: 4px; width: 12%; left: 50%; translate: -50% 0; }
+.beamCol .beamSpark { left: 1px; width: 4px; height: 12%; top: 50%; translate: 0 -50%; }
+.beamRow .sparkToStart { animation: dgSparkLeft 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.beamRow .sparkToEnd { animation: dgSparkRight 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.beamCol .sparkToStart { animation: dgSparkUp 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.beamCol .sparkToEnd { animation: dgSparkDown 680ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@keyframes dgAppear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dgOpenX { from { scale: 0.04 0.5; } to { scale: 1 1; } }
+@keyframes dgOpenY { from { scale: 0.5 0.04; } to { scale: 1 1; } }
+@keyframes dgBreathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@keyframes dgFlashX { 0% { opacity: 0; scale: 0.3 0.6; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1.8 1; } }
+@keyframes dgFlashY { 0% { opacity: 0; scale: 0.6 0.3; } 30% { opacity: 1; } 100% { opacity: 0; scale: 1 1.8; } }
+@keyframes dgSparkLeft { 0% { left: 50%; opacity: 0; } 18% { opacity: 1; } 70% { opacity: 0.8; } 100% { left: 7%; opacity: 0; } }
+@keyframes dgSparkRight { 0% { left: 50%; opacity: 0; } 18% { opacity: 1; } 70% { opacity: 0.8; } 100% { left: 93%; opacity: 0; } }
+@keyframes dgSparkUp { 0% { top: 50%; opacity: 0; } 18% { opacity: 1; } 70% { opacity: 0.8; } 100% { top: 7%; opacity: 0; } }
+@keyframes dgSparkDown { 0% { top: 50%; opacity: 0; } 18% { opacity: 1; } 70% { opacity: 0.8; } 100% { top: 93%; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .beam { transition: none; }
+  .beamBody, .beamBody::before { animation: none; }
+  .beamPulse, .beamSpark { display: none; }
+}
+

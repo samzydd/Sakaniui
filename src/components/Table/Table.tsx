@@ -15,6 +15,7 @@ import React from 'react';
 import { IconGripVertical as GripVertical } from '../../icons/outline/grip-vertical';
 import styles from './Table.module.css';
 import { useHoverHighlight } from '../../lib/useHoverHighlight';
+import { DropBeam, measureBeamSpan } from '../../lib/DropBeam';
 
 export interface TableColumn<T> {
   key: keyof T & string;
@@ -122,11 +123,13 @@ export function Table<T>({
   const someSelected = selected.length > 0 && !allSelected;
   const [dragIndex, setDragIndex] = React.useState<number | null>(null);
   const [overIndex, setOverIndex] = React.useState<number | null>(null);
+  // Where the drop beam goes: the gap's y and the visible stretch of the table it runs across.
+  const [beam, setBeam] = React.useState<{ y: number; left: number; width: number } | null>(null);
   const hover = useHoverHighlight<HTMLDivElement>();
 
   const handleDrop = () => {
     if (dragIndex === null || overIndex === null || dragIndex === overIndex) {
-      setDragIndex(null); setOverIndex(null); return;
+      setDragIndex(null); setOverIndex(null); setBeam(null); return;
     }
     const next = [...rows];
     const [moved] = next.splice(dragIndex, 1);
@@ -134,7 +137,7 @@ export function Table<T>({
     // The selection is a list of row positions, so it has to move with the rows or it would stay on the old slots.
     if (selected.length > 0) setSelected(moveSelection(selected, dragIndex, overIndex));
     onReorder?.(next);
-    setDragIndex(null); setOverIndex(null);
+    setDragIndex(null); setOverIndex(null); setBeam(null);
   };
 
   const toggleAll = () => setSelected(allSelected ? [] : rows.map((_, i) => i));
@@ -205,6 +208,9 @@ export function Table<T>({
       className={[styles.wrap, bordered ? styles['wrap--bordered'] : '', className ?? ''].filter(Boolean).join(' ')}
     >
       {hover.highlight}
+      {beam && dragIndex !== null && overIndex !== null && overIndex !== dragIndex ? (
+        <DropBeam orientation="row" at={beam.y} start={beam.left} length={beam.width} gap={beam.y} />
+      ) : null}
       <table className={styles.table}>
         <thead>
           <tr className={styles.headerRow}>
@@ -229,14 +235,22 @@ export function Table<T>({
                 key={rowKey ? rowKey(row, i) : i}
                 data-hover-item=""
                 onClick={selectable ? handleRowClick(i) : undefined}
-                onDragOver={reorderable ? (e) => { e.preventDefault(); setOverIndex(i); } : undefined}
+                onDragOver={reorderable ? (e) => {
+                  e.preventDefault();
+                  setOverIndex(i);
+                  if (dragIndex === null || dragIndex === i) { setBeam(null); return; }
+                  // The row lands where this one is: above it when moving up, below it when moving down.
+                  const tr = e.currentTarget;
+                  const y = tr.offsetTop + (dragIndex < i ? tr.offsetHeight : 0);
+                  const { left, width } = measureBeamSpan(tr);
+                  setBeam((b) => (b && b.y === y && b.left === left && b.width === width ? b : { y, left, width }));
+                } : undefined}
                 onDrop={reorderable ? handleDrop : undefined}
-                onDragEnd={reorderable ? () => { setDragIndex(null); setOverIndex(null); } : undefined}
+                onDragEnd={reorderable ? () => { setDragIndex(null); setOverIndex(null); setBeam(null); } : undefined}
                 className={[
                   styles.bodyRow,
                   selectable ? styles['bodyRow--selectable'] : '',
                   isSel ? styles['bodyRow--selected'] : '',
-                  overIndex === i && dragIndex !== null && dragIndex !== i ? styles['bodyRow--dropTarget'] : '',
                   dragIndex === i ? styles['bodyRow--dragging'] : '',
                 ].filter(Boolean).join(' ')}
               >
