@@ -34,6 +34,7 @@ import { EmptyState } from '../../components/EmptyState';
 import { Skeleton } from '../../components/Skeleton';
 import { useHoverHighlight } from '../../lib/useHoverHighlight';
 import { DropBeam, measureBeamSpan } from '../../lib/DropBeam';
+import { setTableDragPreview } from '../../lib/dragPreview';
 import styles from './DataGridBlock.module.css';
 
 export type DataGridBlockState = 'default' | 'loading' | 'empty';
@@ -389,7 +390,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
   const startDrag = (e: React.DragEvent, preview: HTMLElement | null, id: string) => {
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', id); // Firefox won't start a drag without data
-    if (preview) e.dataTransfer.setDragImage(preview, 0, 0);
+    if (preview) setTableDragPreview(e, preview);
     hover.showItem(null); // the hover wash would sit on the row being dragged
   };
 

@@ -16,6 +16,7 @@ import { IconGripVertical as GripVertical } from '../../icons/outline/grip-verti
 import styles from './Table.module.css';
 import { useHoverHighlight } from '../../lib/useHoverHighlight';
 import { DropBeam, measureBeamSpan } from '../../lib/DropBeam';
+import { setTableDragPreview } from '../../lib/dragPreview';
 
 export interface TableColumn<T> {
   key: keyof T & string;
@@ -269,7 +270,7 @@ export function Table<T>({
                       className={styles.dragHandle}
                       draggable
                       onDragStart={(e) => {
-                        e.dataTransfer.setDragImage(e.currentTarget.closest('tr')!, 0, 0);
+                        setTableDragPreview(e, e.currentTarget.closest('tr')!);
                         setDragIndex(i);
                       }}
                       aria-hidden="true"
