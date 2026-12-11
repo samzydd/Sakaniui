@@ -210,7 +210,9 @@ const PERIOD_W = 130;
 const COLUMN_W = 160;
 
 /** Where a dragged row would land: before or after a row, or at the top of a group. */
-type RowOver = { id: string; pos: 'before' | 'after' } | { group: number };
+type RowTarget = { id: string; pos: 'before' | 'after' } | { group: number };
+/** The target plus where to draw the line (y, and the table's width). */
+type RowOver = RowTarget & { y: number; w: number };
 /** Where a dragged column would land, and where to draw the line. */
 interface ColOver { key: string; pos: 'before' | 'after'; x: number; height: number }
 
@@ -318,7 +320,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
   const setRows = (next: DataGridGroup[]) => { setData(next); onReorder?.(next); };
 
   /** Moves a row to a place given as a row id and side, or to the top of a group. */
-  const dropRow = (id: string, over: RowOver) => {
+  const dropRow = (id: string, over: RowTarget) => {
     const from = groupIndexOf(id);
     if (from < 0) return;
     const next = data.map((g) => ({ ...g, rows: [...g.rows] }));
@@ -489,16 +491,16 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
         {visible.map((group) => {
           const tone = group.tone;
           const gi = data.findIndex((g) => g.label === group.label);
-          const groupDrop = rowOver && 'group' in rowOver && rowOver.group === gi;
           return (
             <React.Fragment key={group.label}>
               <tr
-                className={groupDrop ? styles.dropIn : undefined}
                 onDragOver={canReorderRows ? (e) => {
                   if (dragRow === null || (!reorderAcrossGroups && groupIndexOf(dragRow) !== gi)) return;
                   e.preventDefault();
                   e.dataTransfer.dropEffect = 'move';
-                  setRowOver((o) => (o && 'group' in o && o.group === gi ? o : { group: gi }));
+                  const tr = e.currentTarget;
+                  const y = tr.offsetTop + tr.offsetHeight;
+                  setRowOver((o) => (o && 'group' in o && o.group === gi && o.y === y ? o : { group: gi, y, w: (tr.closest('table') as HTMLElement).offsetWidth }));
                 } : undefined}
                 onDrop={canReorderRows ? (e) => { e.preventDefault(); if (dragRow !== null) dropRow(dragRow, { group: gi }); endRowDrag(); } : undefined}
               >
@@ -521,7 +523,6 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
                       selectable && styles.rowClickable,
                       on && styles.selected,
                       dragRow === id && styles.dragging,
-                      !!rowOver && 'id' in rowOver && rowOver.id === id && dragRow !== id && (rowOver.pos === 'before' ? styles.dropBefore : styles.dropAfter),
                     )}
                     aria-selected={selectable ? on : undefined}
                     onClick={selectable ? (e) => onRowClick(e, id) : undefined}
@@ -532,7 +533,9 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
                       if (dragRow === id) { setRowOver(null); return; }
                       const r = e.currentTarget.getBoundingClientRect();
                       const pos = e.clientY < r.top + r.height / 2 ? 'before' : 'after';
-                      setRowOver((o) => (o && 'id' in o && o.id === id && o.pos === pos ? o : { id, pos }));
+                      const tr = e.currentTarget;
+                      const y = tr.offsetTop + (pos === 'after' ? tr.offsetHeight : 0);
+                      setRowOver((o) => (o && 'id' in o && o.id === id && o.pos === pos && o.y === y ? o : { id, pos, y, w: (tr.closest('table') as HTMLElement).offsetWidth }));
                     } : undefined}
                     onDrop={canReorderRows ? (e) => { e.preventDefault(); if (dragRow !== null && rowOver) dropRow(dragRow, rowOver); endRowDrag(); } : undefined}
                   >
@@ -661,8 +664,12 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
           </div>
         ) : null}
         {hover.highlight}
+        {/* The drop lines open from their middle like a beam; keyed by place so each new gap plays it again. */}
+        {rowOver && dragRow !== null ? (
+          <span key={`r${rowOver.y}`} className={styles.rowLine} style={{ translate: `0 ${rowOver.y - 1}px`, width: rowOver.w }} />
+        ) : null}
         {colOver && dragCol !== null && colOver.key !== dragCol ? (
-          <span className={styles.colLine} style={{ transform: `translateX(${colOver.x - 1}px)`, height: colOver.height }} />
+          <span key={`c${colOver.x}`} className={styles.colLine} style={{ translate: `${colOver.x - 1}px 0`, height: colOver.height }} />
         ) : null}
       </div>
     </div>

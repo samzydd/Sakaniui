@@ -2,6 +2,9 @@
    .dark (and data-surface) re-theme it. Figma: "Data Grid" page. */
 
 .block {
+  /* the drop line while reordering: a soft tint of the text colour, with a faint glow */
+  --dg-drop-line: color-mix(in srgb, var(--color-fg-default) 30%, transparent);
+  --dg-drop-glow: color-mix(in srgb, var(--color-fg-default) 16%, transparent);
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -216,22 +219,30 @@ tr:hover > * > .grip:not([aria-disabled='true']),
   background: color-mix(in srgb, var(--color-fg-default) 4%, transparent);
 }
 .rowClickable { cursor: pointer; }
-/* Reordering: the row being dragged fades, and an accent line shows where it will land. The line is an inset
-   shadow on every cell so the sticky columns show it too. */
+/* Reordering: the row being dragged fades, and a soft line shows where it will land. */
 .dragging > * { opacity: 0.5; }
-.dropBefore > * { box-shadow: inset 0 2px 0 0 var(--color-accent-default); }
-.dropAfter > * { box-shadow: inset 0 -2px 0 0 var(--color-accent-default); }
-.dropIn > * { box-shadow: inset 0 -2px 0 0 var(--color-accent-default); }
 .colDragging { opacity: 0.5; }
-/* the vertical line for a dragged column, as tall as the table; above the sticky cells, below the header */
+
+/* The drop line is one element over the table (so it crosses the sticky columns too). It opens from its middle
+   outwards, like the beam when an old TV switches on, and plays again at every new gap. Above the sticky cells
+   (z-index 1), level with the header. */
+.rowLine,
 .colLine {
   position: absolute;
   top: 0;
   left: 0;
-  width: 2px;
   z-index: 2;
-  background: var(--color-accent-default);
   pointer-events: none;
+  border-radius: var(--radius-full);
+  background: var(--dg-drop-line);
+  box-shadow: 0 0 8px 1px var(--dg-drop-glow);
+}
+.rowLine { height: 2px; transform-origin: 50% 50%; animation: dgBeamX 220ms var(--ease-out) both; }
+.colLine { width: 2px; transform-origin: 50% 50%; animation: dgBeamY 220ms var(--ease-out) both; }
+@keyframes dgBeamX { from { scale: 0 1; opacity: 0.35; } to { scale: 1 1; opacity: 1; } }
+@keyframes dgBeamY { from { scale: 1 0; opacity: 0.35; } to { scale: 1 1; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .rowLine, .colLine { animation: none; }
 }
 
 /* a selected row: a wash on every cell, sticky ones included */
