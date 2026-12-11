@@ -211,10 +211,24 @@ const COLUMN_W = 160;
 
 /** Where a dragged row would land: before or after a row, or at the top of a group. */
 type RowTarget = { id: string; pos: 'before' | 'after' } | { group: number };
-/** The target plus where to draw the line (y, and the table's width). */
-type RowOver = RowTarget & { y: number; w: number };
+/** The target plus where to draw the beam: the gap's y, and the visible stretch of the grid it spans. */
+type RowOver = RowTarget & { y: number; left: number; w: number };
 /** Where a dragged column would land, and where to draw the line. */
-interface ColOver { key: string; pos: 'before' | 'after'; x: number; height: number }
+interface ColOver { key: string; pos: 'before' | 'after'; x: number; top: number; h: number }
+
+/** Inset of the drop beam from the visible edges of the grid, so it fades out before the block's border. */
+const BEAM_INSET = 20;
+/** The part of the scroller you can see, in its content coordinates (the beam is drawn inside the scrolled content). */
+const visibleSpan = (cell: HTMLElement) => {
+  const sc = (cell.closest('table') as HTMLElement).parentElement as HTMLElement;
+  const table = cell.closest('table') as HTMLElement;
+  return {
+    left: sc.scrollLeft + BEAM_INSET,
+    w: Math.max(0, Math.min(sc.clientWidth, table.offsetWidth) - BEAM_INSET * 2),
+    top: sc.scrollTop + 8,
+    h: Math.max(0, Math.min(sc.clientHeight, table.offsetHeight) - 16),
+  };
+};
 
 const cx = (...c: Array<string | false | undefined>) => c.filter(Boolean).join(' ');
 const rowId = (r: DataGridRow) => r.id ?? r.label;
@@ -437,8 +451,8 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
               const r = th.getBoundingClientRect();
               const pos = e.clientX < r.left + r.width / 2 ? 'before' : 'after';
               const x = th.offsetLeft + (pos === 'after' ? th.offsetWidth : 0);
-              const height = (th.closest('table') as HTMLElement).offsetHeight;
-              setColOver((o) => (o && o.key === c.key && o.pos === pos && o.x === x ? o : { key: c.key, pos, x, height }));
+              const { top, h } = visibleSpan(th);
+              setColOver((o) => (o && o.key === c.key && o.pos === pos && o.x === x ? o : { key: c.key, pos, x, top, h }));
             } : undefined}
             onDrop={canReorderCols ? (e) => { e.preventDefault(); if (dragCol !== null && colOver) dropCol(dragCol, colOver); endColDrag(); } : undefined}
           >
@@ -500,7 +514,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
                   e.dataTransfer.dropEffect = 'move';
                   const tr = e.currentTarget;
                   const y = tr.offsetTop + tr.offsetHeight;
-                  setRowOver((o) => (o && 'group' in o && o.group === gi && o.y === y ? o : { group: gi, y, w: (tr.closest('table') as HTMLElement).offsetWidth }));
+                  setRowOver((o) => (o && 'group' in o && o.group === gi && o.y === y ? o : { group: gi, y, ...visibleSpan(tr) }));
                 } : undefined}
                 onDrop={canReorderRows ? (e) => { e.preventDefault(); if (dragRow !== null) dropRow(dragRow, { group: gi }); endRowDrag(); } : undefined}
               >
@@ -535,7 +549,7 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
                       const pos = e.clientY < r.top + r.height / 2 ? 'before' : 'after';
                       const tr = e.currentTarget;
                       const y = tr.offsetTop + (pos === 'after' ? tr.offsetHeight : 0);
-                      setRowOver((o) => (o && 'id' in o && o.id === id && o.pos === pos && o.y === y ? o : { id, pos, y, w: (tr.closest('table') as HTMLElement).offsetWidth }));
+                      setRowOver((o) => (o && 'id' in o && o.id === id && o.pos === pos && o.y === y ? o : { id, pos, y, ...visibleSpan(tr) }));
                     } : undefined}
                     onDrop={canReorderRows ? (e) => { e.preventDefault(); if (dragRow !== null && rowOver) dropRow(dragRow, rowOver); endRowDrag(); } : undefined}
                   >
@@ -664,12 +678,25 @@ export const DataGridBlock: React.FC<DataGridBlockProps> = ({
           </div>
         ) : null}
         {hover.highlight}
-        {/* The drop lines are a streak of light that spreads from the middle; keyed by place so each new gap plays it again. */}
+        {/* The drop beam: it grows from its middle to both ends when a drag first finds a gap, then glides from gap
+            to gap, and at each new gap a flash and two sparks run out from the middle again (keyed by the gap). */}
         {rowOver && dragRow !== null ? (
-          <span key={`r${rowOver.y}`} className={styles.rowLine} style={{ translate: `0 ${rowOver.y - 6}px`, width: rowOver.w }} />
+          <span className={cx(styles.beam, styles.beamRow)} style={{ translate: `${rowOver.left}px ${rowOver.y - 4}px`, width: rowOver.w }}>
+            <span className={styles.beamBody}>
+              <span key={`p${rowOver.y}`} className={styles.beamPulse} />
+              <span key={`a${rowOver.y}`} className={cx(styles.beamSpark, styles.sparkToStart)} />
+              <span key={`b${rowOver.y}`} className={cx(styles.beamSpark, styles.sparkToEnd)} />
+            </span>
+          </span>
         ) : null}
         {colOver && dragCol !== null && colOver.key !== dragCol ? (
-          <span key={`c${colOver.x}`} className={styles.colLine} style={{ translate: `${colOver.x - 6}px 0`, height: colOver.height }} />
+          <span className={cx(styles.beam, styles.beamCol)} style={{ translate: `${colOver.x - 4}px ${colOver.top}px`, height: colOver.h }}>
+            <span className={styles.beamBody}>
+              <span key={`p${colOver.x}`} className={styles.beamPulse} />
+              <span key={`a${colOver.x}`} className={cx(styles.beamSpark, styles.sparkToStart)} />
+              <span key={`b${colOver.x}`} className={cx(styles.beamSpark, styles.sparkToEnd)} />
+            </span>
+          </span>
         ) : null}
       </div>
     </div>
