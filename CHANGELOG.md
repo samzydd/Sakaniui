@@ -2,6 +2,12 @@
 
 All notable changes to `@sakaniui/react` are documented here.
 
+## Unreleased
+
+### Fixed
+
+- **The dragged row's shadow stays light in a light preview on a dark page.** The floating row you drag in `Table`, `DataTableBlock` and `DataGridBlock` took the dark-mode shadow whenever `<html>` was `.dark`, even inside a light-themed container (a `.force-light` preview), where it looked heavy. It now follows the row's own theme. Nothing to change in your code.
+
 ## 0.25.1
 
 ### Changed

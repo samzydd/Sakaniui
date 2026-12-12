@@ -22,8 +22,9 @@
   animation: lift 160ms var(--ease-out, ease-out) both;
 }
 
-/* On a dark surface a light shadow vanishes, so the same shape goes darker. */
-:global(.dark) .card {
+/* On a dark surface a light shadow vanishes, so the same shape goes darker. It keys off the ghost's own theme class
+   (set from the row's nearest scope), not any ancestor: a light preview inside a dark page stays light. */
+.ghost:global(.dark) .card {
   box-shadow:
     0 1px 2px rgba(0, 0, 0, 0.36),
     0 8px 20px -6px rgba(0, 0, 0, 0.56);
