@@ -78,13 +78,22 @@ const LAUNCH_GROUPS: DataGridGroup[] = [
   { label: 'Design', tone: 'green', rows: [
     task('Landing page', 'Final copy and visuals', 'amara', ['success', 'Done'], 'High', [10, 30, 25, 60, 70, 100], 'Jul 4'),
     task('Pricing table', 'Three plans, annual toggle', 'chloe', ['warning', 'In review'], 'Medium', [5, 20, 40, 35, 70, 80], 'Jul 11'),
+    task('Onboarding flow', 'Welcome tour and checklist', 'amara', ['accent', 'In progress'], 'High', [0, 15, 30, 45, 60, 65], 'Jul 8'),
+    task('Brand refresh', 'Logo, colour and type', 'chloe', ['success', 'Done'], 'Medium', [20, 45, 70, 85, 95, 100], 'Jun 27'),
+    task('Icon set', 'Outline and filled, 24px', 'amara', ['warning', 'In review'], 'Low', [10, 25, 40, 55, 70, 85], 'Jul 15'),
   ] },
   { label: 'Engineering', tone: 'purple', rows: [
     task('Billing webhooks', 'Retries and alerts', 'marco', ['accent', 'In progress'], 'High', [0, 10, 15, 30, 45, 55], 'Jul 18'),
     task('Usage export', 'CSV and API', 'marco', ['neutral', 'Not started'], 'Low', [0, 0, 0, 5, 5, 10], 'Aug 1'),
+    task('Single sign-on', 'SAML and Google', 'marco', ['accent', 'In progress'], 'High', [0, 5, 20, 35, 50, 60], 'Aug 8'),
+    task('Audit log', 'Who changed what, when', 'marco', ['neutral', 'Not started'], 'Medium', [0, 0, 0, 0, 5, 5], 'Aug 15'),
+    task('Rate limits', 'Per key, per minute', 'marco', ['warning', 'In review'], 'Medium', [15, 30, 45, 70, 80, 90], 'Jul 29'),
   ] },
   { label: 'Marketing', tone: 'orange', rows: [
     task('Launch email', 'Two-step sequence', 'chloe', ['danger', 'Blocked'], 'Medium', [20, 40, 40, 40, 38, 40], 'Jul 25'),
+    task('Launch video', '60-second product tour', 'chloe', ['accent', 'In progress'], 'High', [5, 15, 30, 50, 55, 70], 'Jul 22'),
+    task('Press kit', 'Logos, shots and a fact sheet', 'amara', ['success', 'Done'], 'Low', [30, 60, 80, 95, 100, 100], 'Jul 14'),
+    task('Webinar', 'Live demo and Q&A', 'chloe', ['neutral', 'Not started'], 'Medium', [0, 0, 5, 5, 10, 10], 'Aug 5'),
   ] },
 ];
 
