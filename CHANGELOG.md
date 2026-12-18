@@ -2,6 +2,12 @@
 
 All notable changes to `@sakaniui/react` are documented here.
 
+## Unreleased
+
+### Added
+
+- **`SplitButton`: a primary action with a menu beside it.** One pill, two segments: the main action (an optional `leftIcon` and a label, any button props such as `onClick`) and a chevron that opens a menu of related actions, for "Publish" with "Schedule…", "Save" with "Save as…". Pass `menu` as `MenuItem` children (and `MenuDivider`); choosing an item closes the menu. `variant` is `primary`, `secondary`, `outline` or `destructive`, and `size` is `sm`, `md` or `lg`, the same 32 / 36 / 44px heights as `Button`. Hover fills the segment under the pointer, the chevron segment stays filled and flips while the menu is open, and `disabled` dims the whole pill. The menu lines up with the right edge (`menuPlacement="bottom-start"` for the left), opens with the same 180ms entrance as `Popover`, and closes on Escape, an outside click, Tab or choosing an item. From the keyboard, ↓ on the chevron opens it on the first item, ↑ / ↓ move between items and Enter chooses. `menuLabel` names the chevron for screen readers (default "More options"); `open`, `defaultOpen` and `onOpenChange` control it. Matches the new Figma "Split Button" set on the Button page (Variant × Size × State).
+
 ## 0.25.2
 
 ### Fixed

@@ -1,0 +1,219 @@
+/**
+ * SplitButton.module.css
+ *
+ * Every value is a token. Geometry matches the Figma "Split Button" set and
+ * Button's own heights: sm 32 / md 36 / lg 44. The pill is one surface with two
+ * segments inside it, so hover and open fill one segment at a time and the
+ * chevron segment keeps its fill while the menu is open.
+ *
+ * Per-variant colours are custom properties on the root, so the segment rules
+ * below are written once:
+ *   --sb-bg        resting fill of the whole pill
+ *   --sb-hover     fill of the segment under the pointer
+ *   --sb-open      fill of the chevron segment while the menu is open
+ *   --sb-fg        label and icon colour
+ *   --sb-divider   the hairline between the segments
+ */
+
+.root {
+  position: relative;
+  display: inline-flex;
+  font-family: inherit;
+}
+
+/* ─── Variants ───────────────────────────────────────────────────────────────── */
+
+.root--primary {
+  --sb-bg: var(--color-accent-default);
+  --sb-hover: var(--color-accent-hover);
+  --sb-open: var(--color-accent-active);
+  --sb-fg: var(--color-fg-on-accent);
+  --sb-divider: color-mix(in srgb, var(--color-fg-on-accent) 28%, transparent);
+}
+
+.root--secondary {
+  --sb-bg: var(--surface-bg-subtle);
+  --sb-hover: var(--surface-bg-subtle-hover);
+  --sb-open: var(--surface-bg-subtle-hover);
+  --sb-fg: var(--color-fg-default);
+  --sb-divider: var(--surface-border-strong);
+}
+
+.root--outline {
+  --sb-bg: transparent;
+  --sb-hover: var(--surface-bg-subtle);
+  --sb-open: var(--surface-bg-subtle-hover);
+  --sb-fg: var(--color-fg-default);
+  --sb-divider: var(--surface-border-strong);
+}
+
+.root--destructive {
+  --sb-bg: var(--color-danger-solid);
+  --sb-hover: var(--color-danger-border);
+  --sb-open: var(--color-danger-fg);
+  --sb-fg: var(--color-fg-on-accent);
+  --sb-divider: color-mix(in srgb, var(--color-fg-on-accent) 28%, transparent);
+}
+
+/* ─── Sizes ──────────────────────────────────────────────────────────────────── */
+
+.root--sm { --sb-h: 32px; --sb-pad: var(--space-12); --sb-pad-icon: var(--space-8);  --sb-gap: var(--space-6); --sb-toggle: var(--space-8);  font-size: 14px; }
+.root--md { --sb-h: 36px; --sb-pad: var(--space-16); --sb-pad-icon: var(--space-12); --sb-gap: var(--space-8); --sb-toggle: var(--space-10); font-size: 14px; }
+.root--lg { --sb-h: 44px; --sb-pad: var(--space-20); --sb-pad-icon: var(--space-16); --sb-gap: var(--space-8); --sb-toggle: var(--space-12); font-size: 16px; }
+
+/* ─── The pill ───────────────────────────────────────────────────────────────── */
+
+.pill {
+  display: inline-flex;
+  align-items: stretch;
+  height: var(--sb-h);
+  border-radius: var(--radius-md);
+  background-color: var(--sb-bg);
+  color: var(--sb-fg);
+  box-shadow: var(--shadow-xs);
+  transition: box-shadow var(--transition-base), opacity var(--transition-base);
+}
+
+.root--outline .pill {
+  /* A border on the pill, not the segments, so one continuous line wraps both
+     and the segment fills sit inside it. The pill's height stays the Figma
+     height: border-box. */
+  box-sizing: border-box;
+  border: var(--border-width-100) solid var(--surface-border-strong);
+}
+
+.root--disabled .pill {
+  opacity: var(--opacity-60);
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .root:not(.root--disabled) .pill:hover {
+    box-shadow: var(--shadow-sm);
+  }
+}
+
+/* ─── Segments ───────────────────────────────────────────────────────────────── */
+
+.main,
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+  transition: background-color var(--transition-base);
+}
+
+/* The segments carry the pill's corners themselves, so a focus ring drawn on
+   one follows the pill's outline instead of a rectangle. Inside the outline
+   variant's border the inner radius is one border-width smaller. */
+.main   { border-radius: var(--radius-md) 0 0 var(--radius-md); gap: var(--sb-gap); padding: 0 var(--sb-pad); }
+.toggle { border-radius: 0 var(--radius-md) var(--radius-md) 0; padding: 0 var(--sb-toggle); position: relative; }
+.root--outline .main   { border-radius: calc(var(--radius-md) - var(--border-width-100)) 0 0 calc(var(--radius-md) - var(--border-width-100)); }
+.root--outline .toggle { border-radius: 0 calc(var(--radius-md) - var(--border-width-100)) calc(var(--radius-md) - var(--border-width-100)) 0; }
+
+.root--hasIcon .main { padding-left: var(--sb-pad-icon); }
+
+.main:disabled,
+.toggle:disabled {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .main:hover:not(:disabled),
+  .toggle:hover:not(:disabled) {
+    background-color: var(--sb-hover);
+  }
+}
+
+.main:active:not(:disabled) {
+  background-color: var(--sb-open);
+}
+
+/* Held down while the menu is showing. */
+.root--open .toggle,
+.toggle:active:not(:disabled) {
+  background-color: var(--sb-open);
+}
+
+/* The hairline between the segments: inset 4px top and bottom, like Figma. */
+.toggle::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-4);
+  bottom: var(--space-4);
+  width: var(--border-width-100);
+  background-color: var(--sb-divider);
+}
+
+/* Focus ring: chromatic, like Button's, on whichever segment has focus. */
+.main:focus-visible,
+.toggle:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-bg-surface), 0 0 0 4px var(--color-border-focus);
+  z-index: 1;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  height: 1em; /* a glyph must not set the pill's height */
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+}
+
+.chevron {
+  display: block;
+  flex-shrink: 0;
+  transition: rotate var(--transition-base);
+}
+
+.root--open .chevron {
+  rotate: 180deg;
+}
+
+/* ─── Menu panel ─────────────────────────────────────────────────────────────── */
+
+.panel {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+}
+.panel--bottom-start { left: 0; }
+.panel--bottom-end { right: 0; }
+
+/* Same 180ms entrance and exit as Popover, Select and Combobox, so every
+   floating surface in the system arrives the same way. */
+.panel--entering { animation: sakani-split-in 180ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+.panel--exiting { animation: sakani-split-out 180ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+@keyframes sakani-split-in {
+  from { opacity: 0; translate: 0 -4px; scale: 0.98; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes sakani-split-out {
+  from { opacity: 1; translate: 0 0; scale: 1; }
+  to { opacity: 0; translate: 0 -4px; scale: 0.98; }
+}
+
+/* Still has to run, or onAnimationEnd never fires: reduced to a blink. */
+@media (prefers-reduced-motion: reduce) {
+  .panel--entering,
+  .panel--exiting { animation-duration: 1ms; }
+  .chevron { transition: none; }
+}

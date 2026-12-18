@@ -126,6 +126,7 @@ export * from './components/SidebarPromo';
 export * from './components/SidebarSearch';
 export * from './components/SidebarSubItem';
 export * from './components/Skeleton';
+export * from './components/SplitButton';
 export * from './components/Slider';
 export * from './components/Sonner';
 export * from './components/Spinner';

@@ -184,6 +184,10 @@ lists its other names under `aliases` in `manifest.json`, and `search_components
 - **IconButton** — Use for compact, recognisable actions (close, more, add). *Why:* square, same variant
   logic as Button, and `aria-label` is required because a glyph alone is unusable with a screen reader.
   *Not for* anything whose icon isn't universally obvious → `Button` with a label.
+- **SplitButton** — Use when one action is the obvious default and a few related variants sit behind it
+  ("Publish" with "Schedule…", "Save" with "Save as…"). *Why:* the main segment is a real button and the
+  chevron opens a `Menu`, so the common case stays one click. Pass `MenuItem` children as `menu`. *Not for*
+  unrelated actions → separate `Button`s; a menu with no default action → `Menu` behind an `IconButton`.
 - **Link** — Use for navigation. *Why:* a link goes somewhere, a button does something; mixing them breaks
   keyboard and assistive-tech expectations.
 
