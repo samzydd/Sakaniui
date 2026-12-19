@@ -44,8 +44,8 @@ export const DoubleAction: Story = {
     title: 'Data management',
     description: "Manage how your organization's data is stored, transferred, and retained.",
     actions: [
-      { label: 'Export Data', icon: <Upload size={18} /> },
-      { label: 'Import Data', icon: <Download size={18} /> },
+      { label: 'Export Data', icon: <Download size={18} /> },
+      { label: 'Import Data', icon: <Upload size={18} /> },
     ],
   },
 };
