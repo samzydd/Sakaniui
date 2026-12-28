@@ -1,0 +1,85 @@
+/* ImageCompare.module.css — the split is driven by --pos (0%–100%). */
+
+.frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-muted);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  font-family: var(--font-sans);
+}
+
+.layer { position: absolute; inset: 0; }
+.layer > * { width: 100%; height: 100%; }
+.img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.before { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+
+.divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--pos);
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgb(255 255 255 / 0.92);
+  box-shadow: 0 0 6px rgb(0 0 0 / 0.25);
+  pointer-events: none;
+}
+
+/* The handle: a dark pill with a chevron each way, centred on the line. */
+.handle {
+  position: absolute;
+  top: 50%;
+  left: var(--pos);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 44px;
+  height: 30px;
+  border-radius: var(--radius-full);
+  background: rgb(22 22 22 / 0.82);
+  color: rgb(255 255 255 / 0.9);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.14);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transform: translate(-50%, -50%);
+  transition: width 220ms var(--ease-out), height 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+  outline: none;
+}
+@media (hover: hover) {
+  .handle:hover { width: 52px; height: 34px; }
+}
+.frame--dragging .handle,
+.handle:focus-visible {
+  width: 52px;
+  height: 34px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.3), inset 0 0 0 1px rgb(255 255 255 / 0.14), 0 0 0 3px var(--color-border-focus);
+}
+
+.chev, .chev--on { flex-shrink: 0; transition: color var(--transition-hover), transform 220ms var(--ease-out); }
+.chev--on { color: var(--color-chart-2); transform: scale(1.15); }
+
+.caption {
+  position: absolute;
+  top: var(--space-12);
+  padding: var(--space-2) var(--space-8);
+  border-radius: var(--radius-full);
+  background: rgb(22 22 22 / 0.6);
+  color: #fff;
+  font-size: 12px;
+  line-height: 18px;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+.caption--before { left: var(--space-12); }
+.caption--after { right: var(--space-12); }
+
+@media (prefers-reduced-motion: reduce) {
+  .handle, .chev, .chev--on { transition: none; }
+}

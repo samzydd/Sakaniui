@@ -131,6 +131,8 @@ const DEFAULT_OVERRIDE = {
 };
 
 const SUMMARY_OVERRIDE = {
+  RadioCardGroup: 'A radio choice laid out as cards, for options that each need an icon, a line of detail and a price ("Express · 2 business days · $12"). Wrap RadioCard children; `value` / `defaultValue` / `onValueChange`, `columns` (default 2), `label` as the group heading.',
+  RadioCard: 'One card in a RadioCardGroup: `value`, `title`, optional `icon`, `description` and `meta` (a price), the radio top right. The chosen card gets the accent border; `disabled` fades it.',
   ChainOfThought: "An AI agent's visible work: a header, steps joined by a rail (ChainOfThoughtStep), and a live Working line. `open` / `defaultOpen` toggles it; `status` and `elapsed` or `startedAt` drive the working line.",
   ChainOfThoughtStep: 'One step of an agent run: an icon, a label, an optional monospace `query`, a `count` and a `sources` row. `status` is pending, active (read in full) or done (muted).',
   SourceStack: 'Overlapping site-icon chips for a step\'s sources: pass `sources` as { label, icon } (three to five read best).',
@@ -501,7 +503,12 @@ const ALIASES = {
   Checkbox: ['tickbox'],
   Input: ['text field', 'textfield', 'text input', 'input field', 'form field'],
   Textarea: ['multiline input', 'multi line input', 'comment box'],
-  Slider: ['range', 'range slider', 'range input'],
+  Slider: ['range', 'range input'],
+  RangeSlider: ['dual slider', 'two thumb slider', 'price range', 'min max slider', 'histogram slider', 'range filter'],
+  RadioCardGroup: ['radio cards', 'choice cards', 'option cards', 'selectable cards', 'card radio group', 'tile picker'],
+  ImageCompare: ['before after', 'before and after', 'before after slider', 'image comparison', 'compare slider', 'image slider'],
+  Streamgraph: ['stream graph', 'streamchart', 'theme river', 'wiggle chart', 'flowing stacked area'],
+  RangeBrush: ['brush', 'chart brush', 'timeline brush', 'date range selector', 'time range picker', 'range selector'],
   Table: ['datagrid', 'data grid', 'data table', 'grid', 'list view'],
   Badge: ['pill', 'status pill', 'status badge', 'lozenge'],
   Tags: ['tag list', 'chips', 'chip list', 'labels list'],

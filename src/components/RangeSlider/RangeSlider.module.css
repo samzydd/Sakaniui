@@ -1,0 +1,65 @@
+/* RangeSlider.module.css */
+
+.root { display: flex; flex-direction: column; gap: var(--space-12); font-family: var(--font-sans); }
+.root--disabled { opacity: var(--opacity-60); pointer-events: none; }
+
+.header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-12); }
+.label { font-size: 14px; font-weight: 500; color: var(--color-fg-default); }
+.readout { font-size: 14px; font-weight: 500; color: var(--color-fg-default); font-variant-numeric: tabular-nums; }
+.dash { margin: 0 var(--space-4); color: var(--color-fg-subtle); }
+
+/* The pressable area: histogram + track. Padding gives the thumbs room. */
+.control {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 9px;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Histogram: one bar per bucket, the ones inside the range in the accent. */
+.bars { display: flex; align-items: flex-end; gap: 3px; }
+.bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 3px 3px 1px 1px;
+  background: var(--color-bg-muted);
+  transition: background-color 180ms var(--ease-out);
+}
+.bar--in { background: var(--color-accent-default); }
+
+.track { position: relative; height: 6px; margin: 6px 0; border-radius: var(--radius-full); background: var(--color-bg-muted); }
+.fill { position: absolute; top: 0; bottom: 0; border-radius: var(--radius-full); background: var(--color-accent-default); }
+
+/* Thumbs: the same 18px circle as Slider. */
+.thumb {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  border: var(--border-width-150) solid var(--color-accent-default);
+  box-shadow: var(--shadow-xs);
+  transform: translate(-50%, -50%);
+  cursor: grab;
+  outline: none;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+@media (hover: hover) {
+  .thumb:hover { transform: translate(-50%, -50%) scale(1.08); box-shadow: var(--shadow-sm); }
+}
+.thumb:focus-visible { box-shadow: 0 0 0 4px var(--color-accent-subtle), var(--shadow-xs); }
+.thumb--active {
+  cursor: grabbing;
+  transform: translate(-50%, -50%) scale(1.18);
+  box-shadow: 0 0 0 4px var(--color-accent-subtle), var(--shadow-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar, .thumb { transition: none; }
+}

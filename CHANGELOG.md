@@ -2,6 +2,16 @@
 
 All notable changes to `@sakaniui/react` are documented here.
 
+## Unreleased
+
+### Added
+
+- **`Streamgraph`: how a mix changes over time.** Stacked areas that flow around a centre line (Recharts `stackOffset="wiggle"`, smooth curves), for traffic by source or revenue by product. Pass `data` and `series` (bottom to top). `palette="mono"` (default) shades one colour, `--color-chart-2` unless you pass `color`; `palette="categorical"` uses chart-1 to chart-6. Pointing at a stream or its legend chip lifts it and dims the rest; a hairline follows the pointer and the tooltip lists every stream at that date, top first, the hovered one bright. `ticks`, `tickFormatter` and `formatValue` shape the labels; `loading` draws the skeleton.
+- **`ImageCompare`: before and after with a draggable split.** Two images stacked, `before` on the left; press anywhere and drag, or grab the pill handle, which grows on hover and lights the chevron you are dragging towards. The handle is a slider (← / → 1%, Shift 10%, Home / End). `position` / `defaultPosition` / `onPositionChange`, optional `beforeLabel` / `afterLabel` captions, `aspectRatio` (default 16 / 10).
+- **`RangeSlider`: two thumbs on one track.** `value` is `[low, high]`; `minGap` keeps the thumbs apart, `formatValue` writes the "$120 – $200" readout. Pass `histogram` (a count per bucket) and a bar chart sits on the track, the bars inside the range in the accent colour, as in a "Nightly rate" filter. Pressing the track moves the nearer thumb; each thumb is a slider for the keyboard. Same 18px thumbs as `Slider`.
+- **`RadioCardGroup` and `RadioCard`: a radio choice in cards.** Each card has an `icon`, `title`, `description` and `meta` (a price), with the radio top right; the chosen card gets the accent border and a faint tint, and the dot lands with the same spring as `Radio`. `columns` (default 2, one column under 480px), `disabled` per card or for the group.
+- **`RangeBrush`: choose a stretch of a timeline.** A window over a small area chart: drag a handle to resize it, the middle to slide it. Inside, the line is drawn in the accent colour; outside it fades. The first and last dates sit above it, `axisLabels` under it. `value` is `[startIndex, endIndex]` into `data`; `minSpan` sets the shortest window; the handles and the window take arrow keys.
+
 ## 0.26.0
 
 ### Added

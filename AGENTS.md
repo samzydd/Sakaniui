@@ -231,6 +231,11 @@ lists its other names under `aliases` in `manifest.json`, and `search_components
 - **Checkbox / Radio / Switch** — Checkbox: independent yes/no, or multiple choices. Radio: exactly one of a
   few (give them a shared `name`). Switch: an immediate on/off that takes effect now; a checkbox is for
   things applied on submit.
+- **RadioCard / RadioCardGroup** — Radio choice where each option needs an icon, a line of detail and a price
+  ("Express · 2 business days · $12"). Each card is a native radio inside a label, so arrows move between cards.
+  *Not for* plain short labels → `Radio`; switching views → `SegmentedControl`.
+- **RangeSlider** — Pick a span with two thumbs ("$120 – $200"). Pass `histogram` (a count per bucket) to draw how
+  the values are spread over the track, bars inside the range in the accent. *Not for* one value → `Slider`.
 - **SegmentedControl** — Use to switch between 2–6 views or modes of the *same* content. *Not for*
   navigation between pages → `Tabs`.
 - **FileUpload / AvatarUpload** — Use for files / profile photos respectively.
@@ -250,6 +255,8 @@ lists its other names under `aliases` in `manifest.json`, and `search_components
   form). Anything the user might want to refer back to the page for → `Popover` or inline.
 
 ### Content and data
+- **ImageCompare** — Before / after of the same picture with a draggable split (edits, restorations, a redesign).
+  The handle is a slider: arrows move it 1%, Shift 10%. Pass URLs or your own `<img>`.
 - **Card** — a container surface for a unit of content, optionally with actions. Not a layout wrapper for
   everything.
 - **Table** — dense, comparable records. `Table<T>` is generic: every column's `key` must be a field of
@@ -259,7 +266,7 @@ lists its other names under `aliases` in `manifest.json`, and `search_components
   `get_component("Table")` for code that does). **StatCard** — one headline metric with trend. **ListItem** — a
   row in a list. **Charts** — pick by question: trend over time → Line/Area; compare categories → Bar;
   part of whole → Pie/Donut (few slices only); progress to a target → Radial; compare several measures →
-  Radar; drop-off → Funnel; intensity across two dimensions → Heatmap. Every chart takes `loading` (pass it
+  Radar; drop-off → Funnel; intensity across two dimensions → Heatmap. How a mix changes over time (traffic by source) → Streamgraph (hover lifts one stream). Choosing a stretch of a timeline → RangeBrush (a draggable window over a small area chart; `value` is `[startIndex, endIndex]`). Every chart takes `loading` (pass it
   while the data is on its way: the chart draws its own silhouette and keeps its height, so nothing below
   moves) and `appearance="rich"` (an entrance when it appears, a soft lift and glow on hover, a frosted
   tooltip; the radar gets a spoke crosshair, the funnel a stat header, drop-off chips and a stream of dots).

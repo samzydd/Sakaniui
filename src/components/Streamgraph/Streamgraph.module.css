@@ -1,0 +1,71 @@
+/* Streamgraph.module.css */
+
+.root {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  font-family: var(--font-sans);
+}
+.root text { font-family: var(--font-sans) !important; }
+.root :global(.recharts-surface) { overflow: visible; }
+
+/* Legend: chips that lift one stream on hover or focus. */
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+  height: 28px;
+  padding: 0 var(--space-10);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: default;
+  transition: background-color var(--transition-hover), color var(--transition-hover), opacity var(--transition-hover);
+}
+.chip--active { background: var(--color-bg-muted); color: var(--color-fg-default); }
+.chip--dim { opacity: 0.55; }
+.chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--color-border-focus); }
+.swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+
+/* Streams fade rather than snap when another one is lifted. */
+.area :global(.recharts-area-area) { transition: fill-opacity 220ms var(--ease-out); }
+.area :global(.recharts-area-curve) { stroke-linejoin: round; }
+
+/* Tooltip: the shared chart card, with a dash per row and the
+   non-hovered rows dimmed. */
+.tooltip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 168px;
+  padding: var(--space-10) var(--space-12);
+  border: var(--border-width-100) solid var(--color-border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-lg);
+  font-size: 13px;
+  line-height: 18px;
+  transform: translate(12px, -50%);
+}
+.title { color: var(--color-fg-muted); margin-bottom: var(--space-2); }
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  white-space: nowrap;
+  transition: opacity var(--transition-hover);
+}
+.row--dim { opacity: 0.5; }
+.dash { width: 10px; height: 3px; border-radius: 2px; flex-shrink: 0; }
+.label { color: var(--color-fg-muted); }
+.value { margin-left: auto; padding-left: var(--space-16); color: var(--color-fg-default); font-weight: 500; font-variant-numeric: tabular-nums; }
+.row:not(.row--dim) .label { color: var(--color-fg-default); }
+
+@media (prefers-reduced-motion: reduce) {
+  .area :global(.recharts-area-area), .chip, .row { transition: none; }
+}
