@@ -507,7 +507,7 @@ const ALIASES = {
   RangeSlider: ['dual slider', 'two thumb slider', 'price range', 'min max slider', 'histogram slider', 'range filter'],
   RadioCardGroup: ['radio cards', 'choice cards', 'option cards', 'selectable cards', 'card radio group', 'tile picker'],
   ImageCompare: ['before after', 'before and after', 'before after slider', 'image comparison', 'compare slider', 'image slider'],
-  Streamgraph: ['stream graph', 'streamchart', 'theme river', 'wiggle chart', 'flowing stacked area'],
+  Streamgraph: ['streamchart', 'theme river', 'wiggle chart', 'flowing stacked area'],
   RangeBrush: ['brush', 'chart brush', 'timeline brush', 'date range selector', 'time range picker', 'range selector'],
   Table: ['datagrid', 'data grid', 'data table', 'grid', 'list view'],
   Badge: ['pill', 'status pill', 'status badge', 'lozenge'],
