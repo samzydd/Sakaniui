@@ -13,7 +13,7 @@ type Story = StoryObj<typeof RangeBrush>;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 /** Daily bookings, January to June. */
-export const daily: RangeBrushDatum[] = Array.from({ length: 181 }, (_, i) => {
+const daily: RangeBrushDatum[] = Array.from({ length: 181 }, (_, i) => {
   const d = new Date(2026, 0, 1 + i);
   const v = 50 + 22 * Math.sin(i / 17 + 0.6) + 12 * Math.sin(i / 7.5 + 1.4) + 8 * Math.sin(i / 3.9);
   return { label: `${MONTHS[d.getMonth()]} ${d.getDate()}`, value: Math.round(v) };

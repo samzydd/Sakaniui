@@ -12,7 +12,7 @@ type Story = StoryObj<typeof Streamgraph>;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'];
 /** Weekly visits by source, January to June: smooth, overlapping swells. */
-export const traffic: StreamgraphDatum[] = Array.from({ length: 26 }, (_, i) => {
+const traffic: StreamgraphDatum[] = Array.from({ length: 26 }, (_, i) => {
   const day = new Date(2026, 0, 4 + i * 7);
   const label = `${MONTHS[day.getMonth()]} ${day.getDate()}`;
   const w = (a: number, f: number, p: number, base: number) => Math.max(8, Math.round(base + a * Math.sin(i / f + p) + (a / 2.2) * Math.sin(i / (f / 2.6) + p * 2)));
@@ -20,7 +20,7 @@ export const traffic: StreamgraphDatum[] = Array.from({ length: 26 }, (_, i) => 
 });
 const firstOfMonth = (m: string) => traffic.find((d) => d.label.startsWith(m))!.label;
 
-export const series = [
+const series = [
   { key: 'search', label: 'Search' },
   { key: 'social', label: 'Social' },
   { key: 'direct', label: 'Direct' },
