@@ -50,8 +50,31 @@
   box-shadow: var(--shadow-lg);
   font-size: 13px;
   line-height: 18px;
-  transform: translate(12px, -50%);
+  /* Placed by script (translate3d) from the top-left of the plot. */
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform;
+  animation: sg-tip-in 120ms var(--ease-out);
 }
+@keyframes sg-tip-in { from { opacity: 0; } }
+
+/* The plot: the chart plus the hairline + tooltip layer over it. */
+.plot { position: relative; }
+.crosshair {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--color-border-strong);
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  transition: opacity 120ms var(--ease-out);
+}
+.crosshair.is-on { opacity: 1; }
 .title { color: var(--color-fg-muted); margin-bottom: var(--space-2); }
 .row {
   display: flex;
@@ -67,5 +90,6 @@
 .row:not(.row--dim) .label { color: var(--color-fg-default); }
 
 @media (prefers-reduced-motion: reduce) {
-  .area :global(.recharts-area-area), .chip, .row { transition: none; }
+  .area :global(.recharts-area-area), .chip, .row, .crosshair { transition: none; }
+  .tooltip { animation: none; }
 }
